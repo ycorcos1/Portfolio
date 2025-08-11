@@ -1,70 +1,61 @@
-# Getting Started with Create React App
+# Personal Portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Welcome to my personal portfolio website!  
+This modern, responsive web application showcases my professional journey, skills, and projects in a clean and visually appealing way.
 
-## Available Scripts
+## 🚀 Live Site
 
-In the project directory, you can run:
+Visit here: [www.yahavcorcos.com](https://www.yahavcorcos.com)
 
-### `npm start`
+---
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## ✨ Features
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- **React Framework** – Built with React for a fast, interactive, and dynamic UI.
+- **Tailwind CSS** – Fully styled with Tailwind for a clean, scalable, and responsive design system.
+- **Custom Styling & Components** – Includes personalized design choices such as a radial-gradient background, a circular profile picture on the homepage (desktop only), and unique typography.
+- **Responsive Layout** – Optimized for desktop, tablet, and mobile views, including:
+  - Homepage profile image hidden on mobile for a cleaner layout.
+  - Buttons on the homepage stack vertically for mobile without being full-width.
+- **EmailJS Integration** – Allows direct contact from visitors without requiring backend setup.
+- **AWS Deployment** – Hosted on AWS using:
+  - **Amazon S3** for static hosting
+  - **CloudFront** for global CDN delivery
+  - **Route 53** for domain management
+- **Custom Favicon** – Personalized favicon designed to match the branding of the portfolio.
+- **Framer Motion Animations** – Smooth fade-ins and motion effects for enhanced user experience.
 
-### `npm test`
+---
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## 🛠 Tech Stack
 
-### `npm run build`
+- **Frontend:** React, Tailwind CSS, Framer Motion
+- **UI Components:** Material-UI (MUI) where applicable
+- **Integration:** EmailJS
+- **Hosting & Deployment:** AWS S3, CloudFront, Route 53
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+---
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 📸 Visual Highlights
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Desktop Homepage
 
-### `npm run eject`
+- Large circular profile image aligned to the right of hero section.
+- Prominent name and title with “View Projects” and “Contact Me” buttons.
+- Radial-gradient + layered background design.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Mobile Homepage
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- Profile image removed for a cleaner, more focused layout.
+- Call-to-action buttons stacked vertically and left-aligned.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+---
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## 📬 Contact
 
-## Learn More
+You can reach me via:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- **Portfolio Contact Form:** [www.yahavcorcos.com/contact](https://www.yahavcorcos.com/contact)
+- **LinkedIn:** [linkedin.com/in/yahavcorcos](https://www.linkedin.com/in/yahavcorcos)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+---
