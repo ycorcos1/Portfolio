@@ -22,8 +22,8 @@ function App() {
       <main className="flex-1">
         <Suspense fallback={<LoadingPage />}>
           <Routes>
-            <Route path="/home" element={<Home />} />
-            <Route path="/" element={<Navigate to="/home" replace />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/home" element={<Navigate to="/" replace />} />
             <Route path="/about" element={<About />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/:slug" element={<DisplayProject />} />
