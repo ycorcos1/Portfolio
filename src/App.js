@@ -6,7 +6,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import LoadingPage from "./pages/LoadingPage";
 import Experience from "./pages/Experience";
-import UnderConstruction from "./pages/UnderConstruction";
+// import UnderConstruction from "./pages/UnderConstruction";
 
 const Home = lazy(() => import("./pages/Home"));
 const Projects = lazy(() => import("./pages/Projects"));
@@ -32,9 +32,11 @@ function App() {
             <Route path="/projects/:slug" element={<DisplayProject />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/contact/confirmation" element={<Confirmation />} />
-            <Route path="/error" element={<Error />} />
-            <Route path="*" element={<Navigate to="/error" replace />} />
-            <Route path="/loading" element={<LoadingPage />} />
+            <Route path="*" element={<Error />} />
+
+            {/* For TESTING */}
+            {/* <Route path="/error" element={<Error />} /> */}
+            {/* <Route path="/loading" element={<LoadingPage />} /> */}
           </Routes>
         </Suspense>
       </main>
