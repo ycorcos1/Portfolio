@@ -8,6 +8,12 @@ import mysql from "../images/etc/ide/mysql.svg";
 import insomnia from "../images/etc/ide/insomnia.svg";
 import terraform from "../images/etc/ide/terraform.svg";
 import postgresql from "../images/etc/ide/postgresql.svg";
+import notion from "../images/etc/ide/notion.png";
+import tailwind from "../images/etc/ide/tailwind.png";
+import webflow from "../images/etc/ide/webflow.png";
+import webflow2 from "../images/etc/ide/webflow2.png";
+import figma2 from "../images/etc/ide/figma2.png";
+import testim from "../images/etc/ide/testim.jpeg";
 
 export const IDEList = [
   {
@@ -25,6 +31,26 @@ export const IDEList = [
   {
     name: "NodeJS",
     image: nodejs,
+  },
+  {
+    name: "Notion",
+    image: notion,
+  },
+  {
+    name: "Tailwind",
+    image: tailwind,
+  },
+  {
+    name: "Webflow",
+    image: webflow,
+  },
+  {
+    name: "Figma",
+    image: figma2,
+  },
+  {
+    name: "Testim",
+    image: testim,
   },
   {
     name: "Terraform",

@@ -13,9 +13,10 @@ export const ExperienceList = [
     tags: [
       "QA",
       "Automation",
-      "Project Management",
-      "Stakeholder Communication",
       "Testim",
+      "Project Management",
+      "Client Communication",
+      "Notion",
     ],
   },
   {
