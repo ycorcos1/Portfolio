@@ -1,7 +1,7 @@
 // src/components/Navbar.js
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
-import profileImg from "../assets/YahavCorcos_CoverPhoto.jpg";
+import profileImg from "../assets/images/etc/YahavCorcos_CoverPhoto.jpg";
 
 const linkBase =
   "relative px-3 py-2 text-sm font-medium tracking-wide uppercase transition";
@@ -35,21 +35,29 @@ export default function Navbar({ isAdmin = false, setIsAdmin }) {
           </button>
 
           <div className="hidden md:flex items-center gap-1">
-            {["/home", "/about", "/projects", "/contact"].map((to, i) => {
-              const label = ["Home", "About", "Projects", "Contact"][i];
-              return (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className={({ isActive }) =>
-                    `${linkBase} ${isActive ? linkActive : linkIdle}`
-                  }
-                >
-                  {label}
-                  <span className="absolute inset-x-2 -bottom-1 h-px scale-x-0 group-hover:scale-x-100 transition-transform origin-left bg-brand/60" />
-                </NavLink>
-              );
-            })}
+            {["/home", "/about", "/experience", "/projects", "/contact"].map(
+              (to, i) => {
+                const label = [
+                  "Home",
+                  "About",
+                  "Experience",
+                  "Projects",
+                  "Contact",
+                ][i];
+                return (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    className={({ isActive }) =>
+                      `${linkBase} ${isActive ? linkActive : linkIdle}`
+                    }
+                  >
+                    {label}
+                    <span className="absolute inset-x-2 -bottom-1 h-px scale-x-0 group-hover:scale-x-100 transition-transform origin-left bg-brand/60" />
+                  </NavLink>
+                );
+              }
+            )}
             {isAdmin && (
               <NavLink
                 to="/settings"
@@ -76,6 +84,7 @@ export default function Navbar({ isAdmin = false, setIsAdmin }) {
             {[
               { to: "/home", label: "Home" },
               { to: "/about", label: "About" },
+              { to: "/experience", label: "Experience" },
               { to: "/projects", label: "Projects" },
               { to: "/contact", label: "Contact" },
             ].map(({ to, label }) => (

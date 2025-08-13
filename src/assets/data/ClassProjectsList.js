@@ -1,4 +1,4 @@
-// src/components/ClassProjectsList.js
+// src/assets/data/ClassProjectsList.js
 export const ClassProjectsList = [
   {
     name: "CS355 Internet & Web Technologies Projects",

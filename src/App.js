@@ -5,6 +5,8 @@ import "./styles/index.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import LoadingPage from "./pages/LoadingPage";
+import Experience from "./pages/Experience";
+import UnderConstruction from "./pages/UnderConstruction";
 
 const Home = lazy(() => import("./pages/Home"));
 const Projects = lazy(() => import("./pages/Projects"));
@@ -25,6 +27,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/home" element={<Navigate to="/" replace />} />
             <Route path="/about" element={<About />} />
+            <Route path="/experience" element={<Experience />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/:slug" element={<DisplayProject />} />
             <Route path="/contact" element={<Contact />} />

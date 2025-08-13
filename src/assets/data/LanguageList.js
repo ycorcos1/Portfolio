@@ -1,9 +1,9 @@
 // src/components/LanguageList.js
-import javascript from "../assets/language-icons/javascript.svg";
-import sql from "../assets/language-icons/sql.svg";
-import python from "../assets/language-icons/python.svg";
-import cplusplus from "../assets/language-icons/cpp.svg";
-import java from "../assets/language-icons/java.svg";
+import javascript from "../images/etc/language/javascript.svg";
+import sql from "../images/etc/language/sql.svg";
+import python from "../images/etc/language/python.svg";
+import cplusplus from "../images/etc/language/cpp.svg";
+import java from "../images/etc/language/java.svg";
 
 export const LanguageList = [
   {

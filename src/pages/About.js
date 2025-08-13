@@ -1,18 +1,18 @@
 // src/pages/About.js
 import React, { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Abstract } from "../components/Abstract";
-import awsbadge from "../assets/awsbadge.jpg";
-import certPDF from "../assets/awscert.pdf";
-import degreePDF from "../assets/degree.pdf";
+import { Abstract } from "../assets/data/Abstract";
+import awsbadge from "../assets/images/etc/awsbadge.jpg";
+import certPDF from "../assets/images/etc/awscert.pdf";
+import degreePDF from "../assets/images/etc/degree.pdf";
 
-import { CourseList } from "../components/CourseList";
+import { CourseList } from "../assets/data/CourseList";
 import Course from "../components/Course";
 
-import { LanguageList } from "../components/LanguageList";
+import { LanguageList } from "../assets/data/LanguageList";
 import Language from "../components/Language";
 
-import { IDEList } from "../components/IDEList";
+import { IDEList } from "../assets/data/IDEList";
 import IDE from "../components/IDE";
 
 export default function About() {

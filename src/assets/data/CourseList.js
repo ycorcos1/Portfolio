@@ -1,8 +1,8 @@
 // src/components/Course.js
-import cloudcomputing from "../assets/classes-icons/cloudcomputing.jpg";
-import softwareengineering from "../assets/classes-icons/softwareengineering.jpg";
-import webandtech from "../assets/classes-icons/webandtech.jpg";
-import parsetree from "../assets/classes-icons/parsetree.jpg";
+import cloudcomputing from "../images/etc/course/cloudcomputing.jpg";
+import softwareengineering from "../images/etc/course/softwareengineering.jpg";
+import webandtech from "../images/etc/course/webandtech.jpg";
+import parsetree from "../images/etc/course/parsetree.jpg";
 
 export const CourseList = [
   {

@@ -1,12 +1,11 @@
 // src/pages/Projects.js
 import React, { useEffect } from "react";
 import Project from "../components/Project";
-import { ProjectList } from "../components/ProjectList";
-import { ClassProjectsList } from "../components/ClassProjectsList";
+import { ProjectList } from "../assets/data/ProjectList";
+import { ClassProjectsList } from "../assets/data/ClassProjectsList";
 
 export default function Projects() {
   useEffect(() => window.scrollTo({ top: 0 }), []);
-
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
@@ -19,7 +18,14 @@ export default function Projects() {
         {/* Grid */}
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {ProjectList.map((p) => (
-            <Project key={p.slug} id={p.slug} name={p.name} image={p.image} />
+            <Project
+              key={p.slug}
+              id={p.slug}
+              name={p.name}
+              cover={p.cover} // NEW
+              image={p.image} // fallback while migrating
+              skills={p.skills}
+            />
           ))}
         </div>
 
