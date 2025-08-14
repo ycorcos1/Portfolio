@@ -1,3 +1,5 @@
+/* src/styles/index.css */
+/* BASE DESIGN */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap");
 
 @tailwind base;
@@ -38,4 +40,110 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* === RETRO THEME (drop-in, non-destructive) ============================
+   Apply by adding class "theme-retro" to <body>.
+   Layout/spacing stay the same; only visuals/fonts change.
+   -------------------------------------------------------------------- */
+
+/* Retro font */
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+
+/* Base canvas */
+body.theme-retro {
+  /* CRT-ish deep green/black */
+  background: radial-gradient(
+      1200px 600px at 10% -10%,
+      rgba(0, 255, 136, 0.08),
+      transparent 70%
+    ),
+    radial-gradient(
+      900px 500px at 100% 0%,
+      rgba(0, 255, 136, 0.06),
+      transparent 65%
+    ),
+    #0a0f0a !important;
+  color: #e6ffe6 !important;
+  font-family: "Press Start 2P", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", monospace !important;
+}
+
+/* Subtle scanlines overlay */
+body.theme-retro::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.22) 1px,
+    transparent 2px,
+    transparent 3px
+  );
+  opacity: 0.25;
+  z-index: 0;
+}
+
+/* Elevation surfaces (your cards/panels using .rounded-xl2) */
+body.theme-retro .rounded-xl2 {
+  background: rgba(0, 255, 136, 0.05) !important;
+  border-color: rgba(0, 255, 136, 0.18) !important;
+  box-shadow: 0 0 0 1px rgba(0, 255, 136, 0.1), 0 12px 40px rgba(0, 0, 0, 0.45) !important;
+  border-radius: 8px !important; /* slightly boxier look */
+}
+
+/* Primary brand elements (your .bg-brand buttons, chips, etc.) */
+body.theme-retro .bg-brand {
+  background-color: #00ff88 !important;
+  color: #0a0f0a !important;
+  box-shadow: 0 0 12px rgba(0, 255, 136, 0.45) !important;
+}
+
+/* Borders that use Tailwind ring utils for focus/glow */
+body.theme-retro .focus-visible\:shadow-glow:focus-visible {
+  box-shadow: 0 0 0 4px rgba(0, 255, 136, 0.35) !important;
+}
+
+/* Headings and small labels pop a bit */
+body.theme-retro h1,
+body.theme-retro h2,
+body.theme-retro h3,
+body.theme-retro .font-display {
+  color: #e6ffe6 !important;
+  letter-spacing: 0.5px;
+}
+
+body.theme-retro .text-text {
+  color: #e6ffe6 !important;
+}
+body.theme-retro .text-text\/80 {
+  color: rgba(230, 255, 230, 0.8) !important;
+}
+body.theme-retro .text-text\/70 {
+  color: rgba(230, 255, 230, 0.7) !important;
+}
+
+/* Links + subtle hover */
+body.theme-retro a {
+  color: #00ff88;
+  text-underline-offset: 2px;
+}
+body.theme-retro a:hover {
+  color: #7affbf;
+}
+
+/* Timeline dots (your Experience page markers) */
+body.theme-retro .bg-brand.ring-brand\/20,
+body.theme-retro .ring-brand\/20 {
+  --tw-ring-color: rgba(0, 255, 136, 0.35) !important;
+}
+
+/* Optional: make “secondary” borders/buttons feel retro without changing layout */
+body.theme-retro .border-white\/15 {
+  border-color: rgba(0, 255, 136, 0.18) !important;
+}
+body.theme-retro .hover\:bg-white\/5:hover {
+  background: rgba(0, 255, 136, 0.06) !important;
 }

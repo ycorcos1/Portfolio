@@ -2,8 +2,7 @@
 import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Abstract } from "../assets/data/Abstract";
-import awsbadge from "../assets/images/etc/awsbadge.jpg";
-import certPDF from "../assets/images/etc/awscert.pdf";
+import { CertificateList } from "../assets/data/CertificateList";
 import degreePDF from "../assets/images/etc/degree.pdf";
 
 import { CourseList } from "../assets/data/CourseList";
@@ -62,19 +61,101 @@ export default function About() {
             <h2 className="text-sm font-medium text-text/70 uppercase tracking-wider">
               Certifications
             </h2>
-            <img
-              src={awsbadge}
-              alt="AWS Cloud Practitioner"
-              className="mt-4 w-40 h-40 object-contain"
-            />
-            <a
-              href={certPDF}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 inline-block rounded-xl2 border border-white/15 px-4 py-2 text-sm text-text hover:bg-white/5"
-            >
-              Click to validate
-            </a>
+
+            <div className="mt-4 space-y-6">
+              {/* Completed */}
+              {CertificateList.some((c) => c.status === "completed") && (
+                <>
+                  <h3 className="text-xs font-medium text-text/60 uppercase tracking-wider">
+                    Completed
+                  </h3>
+                  <ul className="space-y-4">
+                    {CertificateList.filter(
+                      (c) => c.status === "completed"
+                    ).map((c) => (
+                      <li
+                        key={c.name}
+                        className="rounded-xl2 border border-white/10 bg-white/[0.02] p-4"
+                      >
+                        <div className="flex items-center gap-4">
+                          <img
+                            src={c.badge}
+                            alt={c.name}
+                            className="w-20 h-20 object-contain shrink-0"
+                          />
+                          <div className="flex-1">
+                            <div className="text-sm font-semibold text-white">
+                              {c.name}
+                            </div>
+                            <div className="text-xs text-text/70">
+                              {c.issuer}
+                              {c.issued ? ` • ${c.issued}` : ""}
+                            </div>
+                            {c.verifyUrl && (
+                              <a
+                                href={c.verifyUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="mt-3 inline-block rounded-xl2 border border-white/15 px-3 py-1.5 text-xs text-text hover:bg-white/5"
+                              >
+                                Click to validate
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              {/* Divider (only if both sections exist) */}
+              {CertificateList.some((c) => c.status === "completed") &&
+                CertificateList.some((c) => c.status === "in-progress") && (
+                  <div className="h-px bg-white/10 my-2" />
+                )}
+
+              {/* In Progress */}
+              {CertificateList.some((c) => c.status === "in-progress") && (
+                <>
+                  <h3 className="text-xs font-medium text-text/60 uppercase tracking-wider">
+                    In Progress
+                  </h3>
+                  <ul className="space-y-4">
+                    {CertificateList.filter(
+                      (c) => c.status === "in-progress"
+                    ).map((c) => (
+                      <li
+                        key={c.name}
+                        className="rounded-xl2 border border-white/10 bg-white/[0.02] p-4"
+                      >
+                        <div className="flex items-center gap-4">
+                          <img
+                            src={c.badge}
+                            alt={`${c.name} (in progress)`}
+                            className="w-20 h-20 object-contain shrink-0"
+                          />
+                          <div className="flex-1">
+                            <div className="text-sm font-semibold text-white">
+                              {c.name}
+                            </div>
+                            <div className="text-xs text-text/70">
+                              {c.issuer}
+                            </div>
+                            <span
+                              className="mt-3 inline-block rounded-xl2 border border-white/15 px-3 py-1.5 text-xs text-text/80"
+                              title="In progress"
+                            >
+                              In progress {c.planned ? `(${c.planned})` : ""}
+                            </span>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </section>
