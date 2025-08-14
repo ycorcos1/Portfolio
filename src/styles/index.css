@@ -50,20 +50,30 @@ a {
 /* Retro font */
 @import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
 
-/* Base canvas */
+/* Retro canvas — no tiling, stretches full page */
 body.theme-retro {
-  /* CRT-ish deep green/black */
+  /* big, single-set gradients */
   background: radial-gradient(
-      1200px 600px at 10% -10%,
+      1800px 900px at 15% -10%,
       rgba(0, 255, 136, 0.08),
       transparent 70%
     ),
     radial-gradient(
-      900px 500px at 100% 0%,
+      1500px 800px at 100% 0%,
       rgba(0, 255, 136, 0.06),
       transparent 65%
     ),
     #0a0f0a !important;
+
+  /* prevent tiling */
+  background-repeat: no-repeat, no-repeat, no-repeat !important;
+  /* oversize so gradients cover long pages */
+  background-size: 200% 200%, 180% 180%, 100% 100% !important;
+  /* avoid iOS/Chromium tiling glitches from fixed layers */
+  background-attachment: scroll, scroll, scroll !important;
+  /* keep your original placement */
+  background-position: 10% -10%, 100% 0%, 50% 50% !important;
+
   color: #e6ffe6 !important;
   font-family: "Press Start 2P", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, "Liberation Mono", monospace !important;
