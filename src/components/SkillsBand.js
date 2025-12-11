@@ -1,7 +1,7 @@
 // src/components/SkillsBand.js
 import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { skills } from "../assets/data/Skills"; // <-- ensure lowercase path matches file
+import { skills } from "../assets/data/Skills"; // single source of truth
 
 function Chip({ children, emphasis = "core" }) {
   const base = "rounded-xl2 px-4 py-2 text-sm transition shadow-soft/0";

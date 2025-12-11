@@ -156,6 +156,26 @@ function normalizeMedia(media) {
   });
 }
 
+// Simple titled list used for highlights, challenges, architecture, etc.
+function InfoList({ title, items }) {
+  if (!items || !items.length) return null;
+  return (
+    <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5 h-full">
+      <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
+        {title}
+      </h3>
+      <ul className="space-y-2 text-text/90 text-sm leading-6">
+        {items.map((t, i) => (
+          <li key={i} className="pl-4 relative">
+            <span className="absolute left-0 top-[0.65em] h-1 w-1 rounded-full bg-text/50" />
+            {t}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function DisplayProject() {
   useEffect(() => window.scrollTo({ top: 0 }), []);
   const { slug } = useParams();
@@ -179,6 +199,12 @@ export default function DisplayProject() {
   const media = normalizeMedia(project.media);
   const images = media.filter((m) => m.type === "image");
   const videos = media.filter((m) => m.type === "video");
+  const summary = project.summary;
+  const hasNewSections =
+    (project.highlights && project.highlights.length) ||
+    (project.challenges && project.challenges.length) ||
+    (project.architecture && project.architecture.length) ||
+    (project.nextSteps && project.nextSteps.length);
 
   // Show fallback ONLY on "All" when the project has zero media.
   const fallback =
@@ -209,6 +235,42 @@ export default function DisplayProject() {
           {project.name}
         </h1>
 
+        {/* Problem / Solution / Impact */}
+        {summary && (
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            {summary.problem && (
+              <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-4">
+                <div className="text-xs uppercase text-text/60 mb-1">
+                  Problem
+                </div>
+                <p className="text-sm text-text/90 leading-6">
+                  {summary.problem}
+                </p>
+              </div>
+            )}
+            {summary.solution && (
+              <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-4">
+                <div className="text-xs uppercase text-text/60 mb-1">
+                  Solution
+                </div>
+                <p className="text-sm text-text/90 leading-6">
+                  {summary.solution}
+                </p>
+              </div>
+            )}
+            {summary.impact && (
+              <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-4">
+                <div className="text-xs uppercase text-text/60 mb-1">
+                  Impact
+                </div>
+                <p className="text-sm text-text/90 leading-6">
+                  {summary.impact}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="mt-6">
           <Tabs value={tab} onChange={setTab} />
@@ -232,6 +294,9 @@ export default function DisplayProject() {
               {project.website && (
                 <GhostButton href={project.website}>Live Site</GhostButton>
               )}
+              {project.demo && (
+                <GhostButton href={project.demo}>Demo Video</GhostButton>
+              )}
             </div>
 
             {/* Skills */}
@@ -248,36 +313,48 @@ export default function DisplayProject() {
               </div>
             )}
 
-            {/* Bio sections (data-driven) */}
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5">
-                <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
-                  Why I built it
-                </h3>
-                <p className="text-text/90">
-                  {project.whyBuilt ||
-                    "Context coming soon. I’ll add the motivation and problem statement for this project."}
-                </p>
+            {/* Structured sections if provided; fallback to original cards otherwise */}
+            {hasNewSections ? (
+              <div className="grid gap-6 md:grid-cols-2">
+                <InfoList title="Highlights" items={project.highlights} />
+                <InfoList
+                  title="Challenges & Trade-offs"
+                  items={project.challenges}
+                />
+                <InfoList title="Architecture" items={project.architecture} />
+                <InfoList title="Next Steps" items={project.nextSteps} />
               </div>
-              <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5">
-                <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
-                  What I did
-                </h3>
-                <p className="text-text/90">
-                  {project.whatIDid ||
-                    "Details coming soon—features, architecture choices, and my specific contributions."}
-                </p>
+            ) : (
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5">
+                  <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
+                    Why I built it
+                  </h3>
+                  <p className="text-text/90">
+                    {project.whyBuilt ||
+                      "Context coming soon. I’ll add the motivation and problem statement for this project."}
+                  </p>
+                </div>
+                <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5">
+                  <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
+                    What I did
+                  </h3>
+                  <p className="text-text/90">
+                    {project.whatIDid ||
+                      "Details coming soon—features, architecture choices, and my specific contributions."}
+                  </p>
+                </div>
+                <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5 md:col-span-2">
+                  <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
+                    What I used
+                  </h3>
+                  <p className="text-text/90">
+                    {project.whatIUsed ||
+                      "Tech stack, tools, services, and trade-offs to be filled in."}
+                  </p>
+                </div>
               </div>
-              <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5 md:col-span-2">
-                <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
-                  What I used
-                </h3>
-                <p className="text-text/90">
-                  {project.whatIUsed ||
-                    "Tech stack, tools, services, and trade-offs to be filled in."}
-                </p>
-              </div>
-            </div>
+            )}
 
             {/* Long description */}
             {project.description && (
@@ -341,6 +418,11 @@ export default function DisplayProject() {
                       alt={m.alt || "media"}
                       className="w-full h-full object-cover aspect-video"
                     />
+                  )}
+                  {(m.caption || m.alt) && (
+                    <div className="px-3 py-2 text-[11px] text-text/70 text-left">
+                      {m.caption || m.alt}
+                    </div>
                   )}
                 </button>
               ))}

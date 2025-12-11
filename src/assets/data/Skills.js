@@ -1,15 +1,15 @@
-// src/assets/data/skills.js
+// src/assets/data/Skills.js
 export const skills = {
   // The 8 “headline” chips you want above the fold
   featured: [
     "React",
     "Node.js",
     "JavaScript",
+    "AI-first methodologies",
     "AWS (S3 • CloudFront • Route 53)",
     "PostgreSQL",
-    "Terraform",
     "RESTful APIs",
-    "Java",
+    "Terraform",
   ],
 
   // Full catalog (organized for future reuse elsewhere)
@@ -17,10 +17,19 @@ export const skills = {
     Languages: [
       "JavaScript",
       "TypeScript",
-      "Java",
       "HTML",
       "CSS",
+      "Java",
       "SQL (PostgreSQL • MySQL)",
+    ],
+    "AI & LLM": [
+      "AI-first methodologies",
+      "RAG",
+      "Vector Databases",
+      "LangChain",
+      "Bedrock/Claude",
+      "OpenAI",
+      "Prompt Engineering",
     ],
     "Frameworks & Libraries": [
       "React",

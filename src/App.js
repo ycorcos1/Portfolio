@@ -4,17 +4,17 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import "./styles/index.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import LoadingPage from "./pages/LoadingPage";
-import Experience from "./pages/Experience";
-// import UnderConstruction from "./pages/UnderConstruction";
 
 const Home = lazy(() => import("./pages/Home"));
-const Projects = lazy(() => import("./pages/Projects"));
-const Contact = lazy(() => import("./pages/Contact"));
 const About = lazy(() => import("./pages/About"));
-const Error = lazy(() => import("./pages/Error"));
+const Experience = lazy(() => import("./pages/Experience"));
+const ExpandedExperience = lazy(() => import("./pages/ExpandedExperience"));
+const Projects = lazy(() => import("./pages/Projects"));
 const DisplayProject = lazy(() => import("./pages/DisplayProject"));
+const Contact = lazy(() => import("./pages/Contact"));
 const Confirmation = lazy(() => import("./pages/Confirmation"));
+const Error = lazy(() => import("./pages/Error"));
+const LoadingPage = lazy(() => import("./pages/LoadingPage"));
 
 function App() {
   return (
@@ -28,6 +28,7 @@ function App() {
             <Route path="/home" element={<Navigate to="/" replace />} />
             <Route path="/about" element={<About />} />
             <Route path="/experience" element={<Experience />} />
+            <Route path="/experience/:slug" element={<ExpandedExperience />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/:slug" element={<DisplayProject />} />
             <Route path="/contact" element={<Contact />} />
