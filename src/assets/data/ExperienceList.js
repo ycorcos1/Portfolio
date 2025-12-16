@@ -2,9 +2,9 @@
 export const ExperienceList = [
   {
     company: "Gauntlet AI",
-    title: "AI Engineer",
-    dates: "Oct 2025 — Dec 2025",
-    location: "Austin, TX · Hybrid",
+    title: "Fellow",
+    dates: "Oct 2025 — Present",
+    location: "Austin, TX · On-site",
     highlights: [
       "Built AI-first products end to end (CodeSensei, IntelliCheck, StenoAI) using a PRD + task-list workflow and agent-driven execution.",
       "Owned Bedrock/Claude and OpenAI integrations with guardrails, chunking, retries, and cost controls across multiple apps.",
@@ -26,13 +26,13 @@ export const ExperienceList = [
   },
   {
     company: "Perpetual",
-    title: "Project Manager · QA Engineer",
-    dates: "Feb 2025 — Aug 2025",
-    location: "New York, NY · Hybrid",
+    title: "Software Engineer / Project Manager",
+    dates: "Mar 2025 — Aug 2025",
+    location: "New York, NY · On-site",
     highlights: [
       "Owned QA automation and release quality for FS Investments, building 80–100 automated Testim tests, integrated with Azure DevOps to cut regression cycles from hours to minutes.",
       "Validated and configured AWS services (S3, CloudFront, CloudWatch, Lambda) to support automated workflows and ensure reliable deployments.",
-      "Directed TaylorMade Golf’s mobile referral system redesign and CMS migration to Webflow, coordinating a small team in agile sprints.",
+      "Directed TaylorMade Golf's mobile referral system redesign and CMS migration to Webflow, coordinating a small team in agile sprints.",
       "Proposed and delivered a new Figma prototype (wedge comparison tool) that drove a 10% increase in app usage, while improving reliability by resolving long-standing referral bugs.",
     ],
     tags: [
@@ -47,9 +47,9 @@ export const ExperienceList = [
     slug: "perpetual",
   },
   {
-    company: "PS Medical Systems",
-    title: "Full-Stack Developer",
-    dates: "Jan 2024 — Jan 2025",
+    company: "PS Medical Systems LLC",
+    title: "Full Stack Software Developer",
+    dates: "Sep 2023 — Jan 2025",
     location: "New York, NY · Hybrid",
     highlights: [
       "Delivered features across credentialing, scheduling, payroll, and billing in the eWebStaffing platform for medical-staffing agencies.",
@@ -73,13 +73,13 @@ export const ExperienceList = [
     company: "Pharos Laser Repair",
     slug: "pharos-laser-repair",
     title: "Web Developer",
-    dates: "Aug 2023 - Dec 2023",
-    location: "New York, NY · Remote",
+    dates: "Sep 2022 — Aug 2023",
+    location: "New York, NY · Hybrid",
     highlights: [
       "Designed and developed a responsive React website with accessible, mobile-first layouts and interactive service sections.",
       "Integrated EmailJS for direct client inquiries, streamlining communication and improving customer engagement.",
       "Deployed the site on AWS (S3, Route 53, CloudFront) for global performance, reliability, and scalability.",
-      "Advised on SEO best practices, ensuring stronger local search visibility (e.g., “laser repair NYC”).",
+      "Advised on SEO best practices, ensuring stronger local search visibility (e.g., 'laser repair NYC').",
     ],
     tags: [
       "React",
@@ -95,7 +95,7 @@ export const ExperienceList = [
   {
     company: "Queens College · Software Engineering Course",
     title: "Team Captain – Grocery Shopping App (Class Project)",
-    dates: "Spring 2023",
+    dates: "Spring 2022",
     location: "Flushing, Queens, NY",
     highlights: [
       "Led a cross-functional student team, dividing responsibilities between front-end and back-end to ensure timely delivery.",
@@ -106,9 +106,9 @@ export const ExperienceList = [
   },
   {
     company: "Alternative Vision Capital",
-    title: "Real Estate Tech Intern",
-    dates: "May 2022 — Aug 2022",
-    location: "Livingston, NJ · Hybrid",
+    title: "Intern",
+    dates: "May 2021 — Aug 2021",
+    location: "New York, NY · On-site",
     highlights: [
       "Created a database compiling county zoning ordinances, enabling faster identification of subdivision opportunities.",
       "Digitized bulk schedules into an online database using APIs, accelerating screening and reducing time to market.",

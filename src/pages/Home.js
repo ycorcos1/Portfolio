@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import profileImg from "../assets/images/etc/YahavCorcos_CoverPhoto.jpg";
+import { HomepageAbstract } from "../assets/data/HomepageAbstract";
 import SkillsBand from "../components/SkillsBand";
 
 export default function Home() {
@@ -51,8 +52,7 @@ export default function Home() {
             transition={{ delay: 0.15, duration: 0.4 }}
             className="mt-4 text-lg text-text/80 max-w-2xl"
           >
-            Full-Stack Software Developer focused on clean architecture, API
-            design, and cloud-native deployment.
+            {HomepageAbstract}
           </motion.p>
 
           <motion.div

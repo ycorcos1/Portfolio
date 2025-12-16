@@ -8,12 +8,6 @@ import degreePDF from "../assets/images/etc/degree.pdf";
 import { CourseList } from "../assets/data/CourseList";
 import Course from "../components/Course";
 
-import { LanguageList } from "../assets/data/LanguageList";
-import Language from "../components/Language";
-
-import { IDEList } from "../assets/data/IDEList";
-import IDE from "../components/IDE";
-
 export default function About() {
   useEffect(() => window.scrollTo({ top: 0 }), []);
 
@@ -158,28 +152,6 @@ export default function About() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Languages */}
-      <section className="mx-auto max-w-6xl px-4 mt-16">
-        <h2 className="text-xl font-semibold text-white mb-6">Languages</h2>
-        <ol className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {LanguageList.map((lang) => (
-            <Language key={lang.name} {...lang} />
-          ))}
-        </ol>
-      </section>
-
-      {/* Tools / Frameworks */}
-      <section className="mx-auto max-w-6xl px-4 mt-12">
-        <h2 className="text-xl font-semibold text-white mb-6">
-          IDEs, Environments, Libraries & Frameworks
-        </h2>
-        <ol className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {IDEList.map((t) => (
-            <IDE key={t.name} {...t} />
-          ))}
-        </ol>
       </section>
 
       {/* Relevant Courses */}

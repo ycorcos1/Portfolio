@@ -2,9 +2,9 @@
 export const ExpandedExperienceList = {
   "gauntlet-ai": {
     company: "Gauntlet AI",
-    title: "AI Engineer",
-    dates: "Oct 2025 — Dec 2025",
-    location: "Austin, TX · Hybrid",
+    title: "Fellow",
+    dates: "Oct 2025 — Present",
+    location: "Austin, TX · On-site",
     external: {
       website: "https://gauntletai.com",
       repo: null,
@@ -67,9 +67,9 @@ export const ExpandedExperienceList = {
   },
   perpetual: {
     company: "Perpetual",
-    title: "QA Engineer · Project Manager",
-    dates: "Feb 2025 — Aug 2025",
-    location: "New York, NY · Hybrid",
+    title: "Software Engineer / Project Manager",
+    dates: "Mar 2025 — Aug 2025",
+    location: "New York, NY · On-site",
     external: {
       website: null,
       repo: null,
@@ -133,9 +133,9 @@ export const ExpandedExperienceList = {
   },
 
   "ps-medical-systems": {
-    company: "PS Medical Systems, LLC",
-    title: "Full-Stack Developer",
-    dates: "Jan 2024 — Jan 2025",
+    company: "PS Medical Systems LLC",
+    title: "Full Stack Software Developer",
+    dates: "Sep 2023 — Jan 2025",
     location: "New York, NY · Hybrid",
     external: {
       website: "http://www.psmedicalsys.com/",
@@ -208,8 +208,8 @@ export const ExpandedExperienceList = {
   "pharos-laser-repair": {
     company: "Pharos Laser Repair",
     title: "Web Developer",
-    dates: "Aug 2023 - Dec 2023",
-    location: "New York, NY · Remote",
+    dates: "Sep 2022 — Aug 2023",
+    location: "New York, NY · Hybrid",
     external: {
       website: "https://pharoslaserrepair.com",
       repo: null,
@@ -243,8 +243,8 @@ export const ExpandedExperienceList = {
       {
         heading: "Infrastructure & Ops",
         bullets: [
-          "Hosted static assets on **AWS S3** with **CloudFront** CDN for global performance and TLS.",
-          "Managed domain and DNS via **Route 53**; configured caching headers and compression for faster page loads.",
+          "Hosted static assets on AWS S3 with CloudFront CDN for global performance and TLS.",
+          "Managed domain and DNS via Route 53; configured caching headers and compression for faster page loads.",
           "Set up basic privacy-friendly analytics and search-engine metadata (title, descriptions, Open Graph) for improved discovery.",
         ],
       },

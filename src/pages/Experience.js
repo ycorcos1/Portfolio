@@ -27,6 +27,7 @@ export default function Experience() {
               across engineering, QA, and project leadership.
             </p>
           </div>
+{/* Disabled for now
           <a
             href={resumePDF}
             download
@@ -43,6 +44,7 @@ export default function Experience() {
             </svg>
             Download Resume (PDF)
           </a>
+*/}
         </div>
 
         <div className="mt-10 relative">
