@@ -261,18 +261,19 @@ export default function DisplayProject() {
         {tab === "bio" && (
           <div className="mt-6 space-y-6">
             {/* Links */}
-            <div className="flex flex-wrap gap-3">
-              {project.sourcecode && (
-                <PrimaryButton href={project.sourcecode}>View Source</PrimaryButton>
-              )}
-              {project.sourcecode2 && (
-                <GhostButton href={project.sourcecode2}>
-                  {project.sourcecode2_name || "Additional Source"}
-                </GhostButton>
-              )}
-              {project.website && <GhostButton href={project.website}>Live Site</GhostButton>}
-              {project.demo && <GhostButton href={project.demo}>Demo Video</GhostButton>}
-            </div>
+            {(project.sourcecode || project.sourcecode2 || project.demo) && (
+              <div className="flex flex-wrap gap-3">
+                {project.sourcecode && (
+                  <PrimaryButton href={project.sourcecode}>View Source</PrimaryButton>
+                )}
+                {project.sourcecode2 && (
+                  <GhostButton href={project.sourcecode2}>
+                    {project.sourcecode2_name || "Additional Source"}
+                  </GhostButton>
+                )}
+                {project.demo && <GhostButton href={project.demo}>Demo Video</GhostButton>}
+              </div>
+            )}
 
             {/* Skills */}
             {skills.length > 0 && (

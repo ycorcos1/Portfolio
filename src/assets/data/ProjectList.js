@@ -31,8 +31,6 @@ export const ProjectList = [
     demo: "https://www.youtube.com/watch?v=0vfl7gMTeXw",
     description:
       "AI-powered inline code review web app with anchored threads, diff patches, and Bedrock insights inside a Monaco editor experience.",
-    // Retain the deployment URL for rechecking before relisting.
-    unverifiedWebsite: "https://main.dnq80x6al42k7.amplifyapp.com/",
     cover: codesenseiMedia.cover,
     media: codesenseiMedia.media,
     summary: {
@@ -77,8 +75,6 @@ export const ProjectList = [
     demo: "https://www.youtube.com/watch?v=TFAjbkhNUgQ",
     description:
       "AI-powered legal drafting assistant that turns uploaded case files into demand letters with Bedrock (Claude), templates, real-time collaboration, and secure AWS storage.",
-    // Retain the deployment URL for rechecking before relisting.
-    unverifiedWebsite: "https://d2m2ob9ztbwghm.cloudfront.net/",
     cover: stenoAiMedia.cover,
     media: stenoAiMedia.media,
     summary: {
@@ -168,7 +164,6 @@ export const ProjectList = [
     demo: "https://www.youtube.com/watch?v=oS-ZhcrlZBw",
     description:
       "Internal enterprise verification platform for operators to assess companies: automated WHOIS/DNS/MX checks, hybrid rule + GPT-4 risk scoring, document management, and operator dashboard.",
-    website: "https://d2rpewl1vkqfzt.cloudfront.net/dashboard/",
     cover: intellicheckMedia.cover,
     media: intellicheckMedia.media,
     summary: {
@@ -255,7 +250,6 @@ export const ProjectList = [
     demo: "https://www.youtube.com/watch?v=b53K78dlDp8",
     description:
       "AI math tutor that uses Socratic dialogue, OCR, and KaTeX rendering to teach reasoning (not answers), with quizzes, progress tracking, and Firebase-backed sessions.",
-    website: "https://mathmate-app-7dl7.vercel.app/",
     cover: mathmateMedia.cover,
     media: mathmateMedia.media,
     summary: {
@@ -300,7 +294,6 @@ export const ProjectList = [
     demo: "https://www.youtube.com/watch?v=_tfuS83D3kM",
     description:
       "Automated tutor performance and retention dashboard: scores ~200 tutors over 3k sessions, forecasts churn, and generates AI coaching explanations with nightly recompute.",
-    website: "https://tutorsense-app.vercel.app/",
     cover: tutorsenseMedia.cover,
     media: tutorsenseMedia.media,
     summary: {
@@ -346,7 +339,6 @@ export const ProjectList = [
     demo: "https://www.youtube.com/watch?v=sgvP89ZozNY",
     description:
       "AI powered vocabulary platform for educators: uploads plus PII scrubbing feed GPT-4o-mini recommendations that educators approve before students practice via gamified quizzes (XP, streaks, spaced repetition).",
-    website: "https://wordbridge-alb-1594094892.us-east-2.elb.amazonaws.com/",
     cover: wordbridgeMedia.cover,
     media: wordbridgeMedia.media,
     summary: {
@@ -430,7 +422,6 @@ export const ProjectList = [
     skills: "React.js, Node.JS, JavaScript, HTML, CSS, Vercel",
     description:
       "Interactive AWS SAA practice app with reveal/practice modes, topic filtering, keyboard navigation, and theme persistence—shipped as a static deploy for fast loads.",
-    website: "https://awsquiz-git-master-yahav-corcos-projects.vercel.app/",
     cover: awsQuizMedia.cover,
     media: awsQuizMedia.media,
     summary: {
@@ -474,7 +465,6 @@ export const ProjectList = [
     sourcecode: "https://github.com/ycorcos1/job-tracker",
     description:
       "Track job applications end-to-end—store roles, companies, dates, statuses, sources, and notes with secure auth and responsive UI.",
-    website: "https://job-tracker-wine.vercel.app/login",
     cover: trackMyJobMedia.cover,
     media: trackMyJobMedia.media,
     summary: {
@@ -516,7 +506,6 @@ export const ProjectList = [
     sourcecode: "https://github.com/ycorcos1/LiveBall",
     description:
       "Chrome extension that shows the current day’s NBA slate with live score updates using API-SPORTS.",
-    website: "https://liveball.s3.us-east-2.amazonaws.com/index.html",
     cover: liveballMedia.cover,
     media: liveballMedia.media,
     summary: {
@@ -557,7 +546,6 @@ export const ProjectList = [
     sourcecode: "https://github.com/ycorcos1/dreamweaver-ai-mvp",
     description:
       "Text-to-image MVP that generates artwork from prompts with a simple, responsive UI and download support.",
-    website: "https://dreamweaver-ai-mvp.vercel.app/",
     cover: dreamweaverMedia.cover,
     media: dreamweaverMedia.media,
     summary: {
@@ -597,7 +585,6 @@ export const ProjectList = [
     skills: "React, Node.js, JavaScript, HTML, CSS, Vercel, Hugging Face API",
     description:
       "Summarizes long-form text into concise takeaways using NLP models with copy and PDF export support.",
-    website: "https://smart-summarizer-ten.vercel.app",
     cover: smartsumMedia.cover,
     media: smartsumMedia.media,
     summary: {
@@ -638,7 +625,6 @@ export const ProjectList = [
     sourcecode: "https://github.com/ycorcos1/factverse",
     description:
       "Daily facts with a minimalist UI, dark mode, and quick copy—to make learning a tiny habit.",
-    website: "https://factverse.vercel.app",
     cover: factverseMedia.cover,
     media: factverseMedia.media,
     summary: {
@@ -716,7 +702,6 @@ export const ProjectList = [
     sourcecode: "https://github.com/ycorcos1/MovieBud",
     description:
       "Helps you pick a movie with genre filters, details, and quick re-rolls—because ‘what should we watch?’ is hard.",
-    website: "http://moviebud.s3-website-us-east-1.amazonaws.com",
     cover: moviebudMedia.cover,
     media: moviebudMedia.media,
     summary: {
@@ -754,7 +739,6 @@ export const ProjectList = [
     sourcecode: "https://github.com/ycorcos1/News4Us",
     description:
       "Topic and keyword-driven news reader with recency sorting and a distraction-free reading view.",
-    website: "http://news4us.s3-website-us-east-1.amazonaws.com",
     cover: news4usMedia.cover,
     media: news4usMedia.media,
     summary: {
@@ -792,7 +776,6 @@ export const ProjectList = [
     sourcecode: "https://github.com/ycorcos1/wordle-clone",
     description:
       "Faithful Wordle clone with keyboard interactions, color feedback, and game state handling.",
-    website: "http://react-wordle-clone.s3-website-us-east-1.amazonaws.com/",
     cover: wordleMedia.cover,
     media: wordleMedia.media,
     summary: {

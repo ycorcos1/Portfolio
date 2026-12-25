@@ -94,6 +94,44 @@ async function check(browser, width) {
   await nav("Experience", "Experience");
   await page.getByText("Read about Perpetual", { exact: false }).click();
   await loaded("Software Engineer");
+  if (width !== 320) {
+    await page.goto(origin + "/projects");
+    await loaded("Projects");
+    const projectUrls = () =>
+      page.locator(".project-tile").evaluateAll((tiles) => tiles.map((tile) => tile.href));
+    const urls = await projectUrls();
+    await page.getByRole("button", { name: "Archive", exact: true }).click();
+    urls.push(...(await projectUrls()));
+    assert(urls.length > 0);
+    assert.equal(new Set(urls).size, urls.length, "Duplicate project route");
+
+    async function checkProjectLinks() {
+      const links = await page
+        .locator("main a[href]")
+        .evaluateAll((items) => items.map((a) => a.href));
+      for (const href of links) {
+        const target = new URL(href).origin;
+        assert(
+          [origin, "https://github.com", "https://www.youtube.com"].includes(target),
+          "Unexpected project link at " + page.url() + " to " + target
+        );
+      }
+      assert.equal(await page.getByRole("link", { name: /live site/i }).count(), 0);
+    }
+    for (const url of urls) {
+      await page.goto(url);
+      await page.getByText("← Back to Projects").waitFor();
+      await loaded(/.+/);
+      await checkProjectLinks();
+      const media = page.getByRole("button", { name: "Media", exact: true });
+      if (await media.count()) {
+        await media.click();
+        await page.locator("main a.video-link, main img, main video").first().waitFor();
+        await checkProjectLinks();
+      }
+    }
+    console.log("Checked links and media on " + urls.length + " projects at " + width + "px");
+  }
   await page.goto(origin + "/projects/not-a-project");
   await loaded("Projects");
   await page.goto(origin + "/experience/unknown");
