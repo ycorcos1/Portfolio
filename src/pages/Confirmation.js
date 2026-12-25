@@ -1,9 +1,8 @@
 // src/pages/Confirmation.js
-import React, { useEffect } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 
 export default function Confirmation() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
 
   return (
     <section className="min-h-[calc(100vh-4rem)] grid place-items-center px-4 py-16">

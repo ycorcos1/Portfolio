@@ -1,63 +1,90 @@
-// src/pages/Projects.js
-import React, { useEffect } from "react";
+import React from "react";
+import { useSearchParams } from "react-router-dom";
 import Project from "../components/Project";
 import { ProjectList } from "../assets/data/ProjectList";
 import { ClassProjectsList } from "../assets/data/ClassProjectsList";
+import { categories, featured } from "../assets/data/Showcase";
+
+const selected = featured.map((p) => p.slug);
+const ordered = [
+  ...selected.map((slug) => ProjectList.find((p) => p.slug === slug)).filter(Boolean),
+  ...ProjectList.filter((p) => !selected.includes(p.slug)),
+];
 
 export default function Projects() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") || "";
+  const category = Object.keys(categories).find((c) => c === params.get("area")) || "All";
+  const term = query.toLowerCase().trim();
+  function update(key, value) {
+    const next = new URLSearchParams(params);
+    if (!value || value === "All") next.delete(key);
+    else next.set(key, value);
+    setParams(next, { replace: true });
+  }
+  const matches = ordered.filter((p) => {
+    const inArea =
+      category === "All"
+        ? term || !categories.Archive.includes(p.slug)
+        : categories[category].includes(p.slug);
+    return inArea && [p.name, p.description, p.skills].join(" ").toLowerCase().includes(term);
+  });
 
   return (
-    <div className="pb-24">
-      <section className="mx-auto max-w-6xl px-4 pt-16 md:pt-24">
-        <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">
-          Projects
-        </h1>
-
-        {/* Grid */}
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {ProjectList.map((p) => (
-            <Project
-              key={p.slug}
-              id={p.slug}
-              name={p.name}
-              cover={p.cover} // NEW
-              image={p.image} // fallback while migrating
-              skills={p.skills}
-            />
+    <section className="wrap page">
+      <div className="section-row">
+        <h1>Projects</h1>
+        <input
+          className="filter"
+          value={query}
+          type="search"
+          aria-label="Search projects"
+          placeholder="Search by project or technology"
+          onChange={(e) => update("q", e.target.value)}
+        />
+      </div>
+      <div className="filters" role="group" aria-label="Project category">
+        {["All", ...Object.keys(categories)].map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-pressed={category === c}
+            onClick={() => update("area", c)}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+      <p className="count" role="status">
+        {matches.length} {matches.length === 1 ? "project" : "projects"}
+        {category === "All" && !term ? " · Older work is in Archive" : ""}
+      </p>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {matches.map((p) => (
+          <Project key={p.slug} project={p} search={params.toString()} />
+        ))}
+      </div>
+      {!matches.length && (
+        <button className="action" onClick={() => setParams({})}>
+          Clear search and filters
+        </button>
+      )}
+      {category === "Archive" && !term && (
+        <div className="mt-12">
+          <h2>Coursework</h2>
+          {ClassProjectsList.map((c) => (
+            <a
+              key={c.name}
+              className="text-link block mt-4"
+              href={c.sourcecode}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {c.name} ↗
+            </a>
           ))}
         </div>
-
-        {/* Class projects links */}
-        <div className="mt-16">
-          <h2 className="text-xl font-semibold text-white mb-4">
-            Class Projects Source Codes
-          </h2>
-          <div className="flex flex-wrap gap-3">
-            {ClassProjectsList.map((c) => (
-              <a
-                key={c.name}
-                href={c.sourcecode}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-xl2 border border-white/15 px-4 py-2 text-sm text-text hover:bg-white/5"
-              >
-                {c.name}
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Back to top */}
-      <button
-        onClick={scrollToTop}
-        className="fixed bottom-6 right-6 rounded-full bg-brand text-bg px-4 py-3 text-sm font-semibold shadow-soft hover:brightness-110 focus-visible:shadow-glow"
-        aria-label="Back to top"
-      >
-        Back to Top
-      </button>
-    </div>
+      )}
+    </section>
   );
 }

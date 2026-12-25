@@ -1,9 +1,8 @@
 // src/pages/Error.js
-import React, { useEffect } from "react";
+import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 export default function Error() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
   const navigate = useNavigate();
 
   return (

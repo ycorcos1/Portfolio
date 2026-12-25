@@ -9,21 +9,20 @@ export default function ExpandedExperience() {
   const nav = useNavigate();
   const data = ExpandedExperienceList[slug];
 
-  useEffect(() => window.scrollTo({ top: 0 }), []);
 
   // If slug doesn't exist, send back to timeline
   useEffect(() => {
-    if (!data) nav("/test", { replace: true });
+    if (!data) nav("/experience", { replace: true });
   }, [data, nav]);
   if (!data) return null;
 
   const website = data.external?.website;
   const repo = data.external?.repo;
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
 
   return (
     <section className="mx-auto max-w-4xl px-4 pt-16 md:pt-24 pb-24">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Link to="/experience" className="text-text/70 hover:text-white">
           ← Back to Experience
         </Link>
@@ -94,13 +93,6 @@ export default function ExpandedExperience() {
           </div>
         ) : null}
       </div>
-      <button
-        onClick={scrollToTop}
-        className="fixed bottom-6 right-6 rounded-full bg-brand text-bg px-4 py-3 text-sm font-semibold shadow-soft hover:brightness-110 focus-visible:shadow-glow"
-        aria-label="Back to top"
-      >
-        Back to Top
-      </button>
     </section>
   );
 }

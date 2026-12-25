@@ -1,97 +1,102 @@
-// src/pages/Home.js
 import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { toggleRetro } from "../utils/theme";
 import profileImg from "../assets/images/etc/YahavCorcos_CoverPhoto.jpg";
 import { HomepageAbstract } from "../assets/data/HomepageAbstract";
+import { ExperienceList } from "../assets/data/ExperienceList";
+import Questions from "../components/Questions";
+import Showcase from "../components/Showcase";
 import SkillsBand from "../components/SkillsBand";
 
-export default function Home() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
-
-  // ---- Retro easter egg: press & hold avatar for 3s ----
-  const holdTimer = useRef(null);
-
-  const startHold = () => {
-    clearTimeout(holdTimer.current);
-    holdTimer.current = setTimeout(() => {
-      document.body.classList.add("theme-retro"); // turn on retro
-      try {
-        sessionStorage.setItem("yc-theme", "theme-retro");
-      } catch {}
-    }, 3000); // 3 seconds
-  };
-
-  const cancelHold = () => {
-    clearTimeout(holdTimer.current);
-  };
-  // -------------------------------------------------------
-
+function Portrait() {
+  const timer = useRef();
+  const cancel = () => clearTimeout(timer.current);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function hold() {
+    cancel();
+    timer.current = setTimeout(toggleRetro, 3000);
+  }
   return (
-    <section className="relative">
-      <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 md:pt-24 md:pb-28 flex flex-col-reverse md:flex-row items-center gap-8">
-        <div className="flex-1 text-left">
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="font-display text-5xl md:text-6xl font-bold tracking-tight"
-            onClick={() => {
-              document.body.classList.remove("theme-retro"); // 🔄 back to normal
-              try {
-                sessionStorage.removeItem("yc-theme");
-              } catch {}
-            }}
-          >
-            Yahav Corcos
-          </motion.h1>
+    <div
+      className="portrait"
+      onPointerDown={hold}
+      onPointerUp={cancel}
+      onPointerLeave={cancel}
+      onPointerCancel={cancel}
+    >
+      <div className="orbit" />
+      <img src={profileImg} alt="Yahav Corcos" width="300" height="300" draggable="false" />
+    </div>
+  );
+}
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 0.4 }}
-            className="mt-4 text-lg text-text/80 max-w-2xl"
-          >
-            {HomepageAbstract}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25, duration: 0.4 }}
-            className="mt-8 flex flex-col sm:flex-row items-start gap-3"
-          >
-            <Link
-              to="/projects"
-              className="inline-flex items-center rounded-xl2 bg-brand text-bg font-semibold px-5 py-3 hover:brightness-110 focus-visible:outline-none focus-visible:shadow-glow transition"
-            >
-              View Projects
-            </Link>
-            <Link
-              to="/contact"
-              className="inline-flex items-center rounded-xl2 border border-white/15 px-5 py-3 text-text hover:bg-white/5 transition"
-            >
-              Contact Me
-            </Link>
-          </motion.div>
+export default function Home() {
+  function glow(e) {
+    if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const el = e.currentTarget;
+    el.style.setProperty("--x", e.clientX - el.getBoundingClientRect().left + "px");
+    el.style.setProperty("--y", e.clientY - el.getBoundingClientRect().top + "px");
+  }
+  return (
+    <>
+      <section className="hero" onPointerMove={glow}>
+        <div className="wrap hero-inner">
+          <div className="intro">
+            <div className="eyebrow location">New York City</div>
+            <h1>
+              Yahav Corcos<span>.</span>
+            </h1>
+            <p className="role">
+              AI Engineer <span>&amp;</span> Full-Stack Developer
+            </p>
+            <p className="bio">{HomepageAbstract}</p>
+            <div className="actions">
+              <Link className="action primary" to="/projects">
+                View Projects <span aria-hidden="true">↗</span>
+              </Link>
+              <Link className="action" to="/contact">
+                Contact Me
+              </Link>
+            </div>
+            <div className="socials">
+              <Link to="/resume">Résumé →</Link>
+              <a href="https://github.com/ycorcos1" target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
+              <a href="https://linkedin.com/in/yahav-corcos" target="_blank" rel="noreferrer">
+                LinkedIn ↗
+              </a>
+            </div>
+          </div>
+          <Portrait />
         </div>
-
-        <motion.img
-          src={profileImg}
-          alt="Yahav Corcos"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          className="hidden md:block w-64 h-64 rounded-full object-cover border-2 border-white/10 shadow-lg select-none cursor-arrow"
-          onMouseDown={startHold}
-          onMouseUp={cancelHold}
-          onMouseLeave={cancelHold}
-          onTouchStart={startHold}
-          onTouchEnd={cancelHold}
-          onTouchCancel={cancelHold}
-        />
-      </div>
+      </section>
+      <Showcase />
+      <section className="wrap home-jobs">
+        <div className="section-row">
+          <h2>Experience</h2>
+          <Link to="/experience">Full timeline ↗</Link>
+        </div>
+        {ExperienceList.slice(0, 3).map((role) => (
+          <Link
+            key={role.slug || [role.company, role.title, role.dates].join("|")}
+            to={role.expanded ? "/experience/" + role.slug : "/experience"}
+          >
+            <strong>{role.company || role.title}</strong>
+            <span>{role.company ? role.title : role.location}</span>
+            <span>{role.dates}</span>
+          </Link>
+        ))}
+      </section>
       <SkillsBand />
-    </section>
+      <Questions />
+      <div className="wrap closing">
+        <h2>Have a project in mind?</h2>
+        <Link to="/contact" className="action primary">
+          Get in touch ↗
+        </Link>
+      </div>
+    </>
   );
 }

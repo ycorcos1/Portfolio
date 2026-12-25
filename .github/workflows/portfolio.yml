@@ -1,0 +1,103 @@
+name: Portfolio
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# Stop superseded PR checks. Never interrupt a release during an S3 upload.
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix scripts/ci --ignore-scripts --no-audit --no-fund
+      - name: Build production site
+        env:
+          CI: "true"
+          GENERATE_SOURCEMAP: "false"
+          REACT_APP_CONTACT_EMAIL: ${{ github.event_name == 'push' && vars.REACT_APP_CONTACT_EMAIL || '' }}
+          REACT_APP_CURRENT_EMPLOYER: ${{ github.event_name == 'push' && vars.REACT_APP_CURRENT_EMPLOYER || '' }}
+          REACT_APP_EMAILJS_SERVICE_ID: ${{ github.event_name == 'push' && vars.REACT_APP_EMAILJS_SERVICE_ID || '' }}
+          REACT_APP_EMAILJS_TEMPLATE_ID: ${{ github.event_name == 'push' && vars.REACT_APP_EMAILJS_TEMPLATE_ID || '' }}
+          REACT_APP_EMAILJS_PUBLIC_KEY: ${{ github.event_name == 'push' && vars.REACT_APP_EMAILJS_PUBLIC_KEY || '' }}
+        run: npm run build
+      - name: Check navigation, demos and project links in Chrome
+        run: |
+          export NODE_PATH="$PWD/scripts/ci/node_modules"
+          CHROMIUM_PATH="$(command -v google-chrome)" node scripts/check-navigation.cjs
+      - name: Test release safeguards with a fake AWS CLI
+        run: bash scripts/ci/test-deploy.sh
+      - name: Pass the verified site to the release job
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/master' &&
+          github.repository == 'ycorcos1/Portfolio' && vars.AWS_DEPLOY_ENABLED == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: site-${{ github.sha }}
+          path: build/
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+          compression-level: 0
+
+  deploy:
+    needs: verify
+    if: >-
+      github.event.repository.private == false && github.event_name == 'push' &&
+      github.ref == 'refs/heads/master' && github.repository == 'ycorcos1/Portfolio' &&
+      vars.AWS_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_DEPLOY_ENABLED: ${{ vars.AWS_DEPLOY_ENABLED }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Check release configuration and reject outdated runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/ci/deploy.sh --check
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: site-${{ github.sha }}
+          path: build/
+      - name: Request temporary AWS credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: portfolio-${{ github.run_id }}
+          role-duration-seconds: 900
+      - name: Publish to the portfolio origin
+        run: bash scripts/ci/deploy.sh --publish

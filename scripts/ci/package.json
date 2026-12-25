@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-browser-checks",
+  "private": true,
+  "dependencies": {
+    "playwright": "1.62.1"
+  }
+}

@@ -1,6 +1,8 @@
 // // src/pages/DisplayProject.js
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useLocation, Link, Navigate } from "react-router-dom";
+import { featured } from "../assets/data/Showcase";
+import { Architecture, Demo } from "../components/Showcase";
 import { ProjectList } from "../assets/data/ProjectList";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -23,7 +25,7 @@ function Tabs({ value, onChange }) {
       <motion.span
         className="absolute top-1 bottom-1 rounded-lg bg-white text-black"
         initial={false}
-        animate={{ x: activeIndex * 116, width: 112 }}
+        animate={{ x: activeIndex * 112, width: 112 }}
         transition={{ type: "spring", stiffness: 420, damping: 35 }}
       />
       {items.map((t) => {
@@ -31,6 +33,7 @@ function Tabs({ value, onChange }) {
         return (
           <button
             key={t.key}
+            aria-pressed={active}
             onClick={() => onChange(t.key)}
             className={`relative z-[1] inline-flex items-center justify-center w-[112px] px-3 py-2 rounded-lg text-sm transition ${
               active ? "text-black" : "text-text/80 hover:text-white"
@@ -75,10 +78,9 @@ function SubTab({ label, count, active, onClick }) {
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={`px-3 py-1.5 rounded-lg text-xs border transition ${
-        active
-          ? "border-white/20 bg-white/[0.08]"
-          : "border-white/10 hover:bg-white/5"
+        active ? "border-white/20 bg-white/[0.08]" : "border-white/10 hover:bg-white/5"
       }`}
     >
       {label} <span className="text-text/60">({count})</span>
@@ -89,10 +91,11 @@ function SubTab({ label, count, active, onClick }) {
 // ---------- Lightbox ----------
 function Lightbox({ item, onClose }) {
   useEffect(() => {
+    if (!item) return;
     const fn = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", fn);
     return () => document.removeEventListener("keydown", fn);
-  }, [onClose]);
+  }, [item, onClose]);
 
   if (!item) return null;
 
@@ -105,10 +108,7 @@ function Lightbox({ item, onClose }) {
         exit={{ opacity: 0 }}
         onClick={onClose}
       >
-        <div
-          className="relative max-w-5xl w-full"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="relative max-w-5xl w-full" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={onClose}
             className="absolute -top-3 -right-3 z-[61] rounded-full bg-white text-black w-8 h-8 font-bold"
@@ -161,9 +161,7 @@ function InfoList({ title, items }) {
   if (!items || !items.length) return null;
   return (
     <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5 h-full">
-      <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
-        {title}
-      </h3>
+      <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">{title}</h3>
       <ul className="space-y-2 text-text/90 text-sm leading-6">
         {items.map((t, i) => (
           <li key={i} className="pl-4 relative">
@@ -177,26 +175,22 @@ function InfoList({ title, items }) {
 }
 
 export default function DisplayProject() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
   const { slug } = useParams();
-  const navigate = useNavigate();
+  const { state } = useLocation();
+  const example = featured.find((p) => p.slug === slug);
 
-  const project = useMemo(
-    () => ProjectList.find((p) => p.slug === slug),
-    [slug]
-  );
+  const project = useMemo(() => ProjectList.find((p) => p.slug === slug), [slug]);
 
   const [tab, setTab] = useState("bio"); // 'bio' | 'media'
   const [sub, setSub] = useState("all"); // 'all' | 'images' | 'videos'
   const [lightbox, setLightbox] = useState(null);
 
-  if (!project) {
-    navigate("/projects");
-    return null;
-  }
+  if (!project) return <Navigate to="/projects" replace />;
 
   const skills = parseSkills(project.skills);
   const media = normalizeMedia(project.media);
+  if (project.demo) media.unshift({ type: "video", external: true, src: project.demo });
+  if (!media.length && project.image) media.push({ type: "image", src: project.image });
   const images = media.filter((m) => m.type === "image");
   const videos = media.filter((m) => m.type === "video");
   const summary = project.summary;
@@ -206,98 +200,80 @@ export default function DisplayProject() {
     (project.architecture && project.architecture.length) ||
     (project.nextSteps && project.nextSteps.length);
 
-  // Show fallback ONLY on "All" when the project has zero media.
-  const fallback =
-    !media.length && project.image
-      ? [{ type: "image", src: project.image }]
-      : [];
-
-  const visible =
-    sub === "images"
-      ? images
-      : sub === "videos"
-      ? videos
-      : media.length
-      ? media
-      : fallback;
+  const visible = sub === "images" ? images : sub === "videos" ? videos : media;
 
   return (
     <div className="pb-24">
       <section className="mx-auto max-w-5xl px-4 pt-16 md:pt-24">
-        <button
-          onClick={() => navigate("/projects")}
+        <Link
+          to={{ pathname: "/projects", search: state?.search || "" }}
           className="text-sm text-text/80 hover:text-white"
         >
           ← Back to Projects
-        </button>
+        </Link>
 
         <h1 className="mt-3 font-display text-3xl md:text-4xl font-bold tracking-tight">
           {project.name}
         </h1>
+
+        {example && (
+          <div className={"project-lab " + slug}>
+            <div>
+              <div className="eyebrow">Interactive sample</div>
+              <Architecture project={example} />
+            </div>
+            <Demo slug={slug} />
+          </div>
+        )}
 
         {/* Problem / Solution / Impact */}
         {summary && (
           <div className="mt-4 grid gap-3 md:grid-cols-3">
             {summary.problem && (
               <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-4">
-                <div className="text-xs uppercase text-text/60 mb-1">
-                  Problem
-                </div>
-                <p className="text-sm text-text/90 leading-6">
-                  {summary.problem}
-                </p>
+                <div className="text-xs uppercase text-text/60 mb-1">Problem</div>
+                <p className="text-sm text-text/90 leading-6">{summary.problem}</p>
               </div>
             )}
             {summary.solution && (
               <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-4">
-                <div className="text-xs uppercase text-text/60 mb-1">
-                  Solution
-                </div>
-                <p className="text-sm text-text/90 leading-6">
-                  {summary.solution}
-                </p>
+                <div className="text-xs uppercase text-text/60 mb-1">Solution</div>
+                <p className="text-sm text-text/90 leading-6">{summary.solution}</p>
               </div>
             )}
             {summary.impact && (
               <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-4">
-                <div className="text-xs uppercase text-text/60 mb-1">
-                  Impact
-                </div>
-                <p className="text-sm text-text/90 leading-6">
-                  {summary.impact}
-                </p>
+                <div className="text-xs uppercase text-text/60 mb-1">Impact</div>
+                <p className="text-sm text-text/90 leading-6">{summary.impact}</p>
               </div>
             )}
           </div>
         )}
 
         {/* Tabs */}
-        <div className="mt-6">
-          <Tabs value={tab} onChange={setTab} />
-        </div>
+        {media.length > 0 && (
+          <div className="mt-6">
+            <Tabs value={tab} onChange={setTab} />
+          </div>
+        )}
 
         {/* BIO TAB */}
         {tab === "bio" && (
           <div className="mt-6 space-y-6">
             {/* Links */}
-            <div className="flex flex-wrap gap-3">
-              {project.sourcecode && (
-                <PrimaryButton href={project.sourcecode}>
-                  View Source
-                </PrimaryButton>
-              )}
-              {project.sourcecode2 && (
-                <GhostButton href={project.sourcecode2}>
-                  {project.sourcecode2_name || "Additional Source"}
-                </GhostButton>
-              )}
-              {project.website && (
-                <GhostButton href={project.website}>Live Site</GhostButton>
-              )}
-              {project.demo && (
-                <GhostButton href={project.demo}>Demo Video</GhostButton>
-              )}
-            </div>
+            {(project.sourcecode || project.sourcecode2 || project.demo) && (
+              <div className="flex flex-wrap gap-3">
+                {project.sourcecode && (
+                  <PrimaryButton href={project.sourcecode}>View Source</PrimaryButton>
+                )}
+                {project.sourcecode2 && (
+                  <GhostButton href={project.sourcecode2}>
+                    {project.sourcecode2_name || "Additional Source"}
+                  </GhostButton>
+                )}
+                {project.demo && <GhostButton href={project.demo}>Demo Video</GhostButton>}
+              </div>
+            )}
 
             {/* Skills */}
             {skills.length > 0 && (
@@ -317,10 +293,7 @@ export default function DisplayProject() {
             {hasNewSections ? (
               <div className="grid gap-6 md:grid-cols-2">
                 <InfoList title="Highlights" items={project.highlights} />
-                <InfoList
-                  title="Challenges & Trade-offs"
-                  items={project.challenges}
-                />
+                <InfoList title="Challenges & Trade-offs" items={project.challenges} />
                 <InfoList title="Architecture" items={project.architecture} />
                 <InfoList title="Next Steps" items={project.nextSteps} />
               </div>
@@ -336,21 +309,15 @@ export default function DisplayProject() {
                   </p>
                 </div>
                 <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5">
-                  <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
-                    What I did
-                  </h3>
+                  <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">What I did</h3>
                   <p className="text-text/90">
-                    {project.whatIDid ||
-                      "Details coming soon—features, architecture choices, and my specific contributions."}
+                    {project.whatIDid || "Implementation notes will appear here."}
                   </p>
                 </div>
                 <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-5 md:col-span-2">
-                  <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">
-                    What I used
-                  </h3>
+                  <h3 className="text-sm font-semibold uppercase text-text/60 mb-2">What I used</h3>
                   <p className="text-text/90">
-                    {project.whatIUsed ||
-                      "Tech stack, tools, services, and trade-offs to be filled in."}
+                    {project.whatIUsed || "See the project tools above."}
                   </p>
                 </div>
               </div>
@@ -358,9 +325,7 @@ export default function DisplayProject() {
 
             {/* Long description */}
             {project.description && (
-              <p className="text-text/90 leading-relaxed">
-                {project.description}
-              </p>
+              <p className="text-text/90 leading-relaxed">{project.description}</p>
             )}
           </div>
         )}
@@ -368,64 +333,77 @@ export default function DisplayProject() {
         {/* MEDIA TAB */}
         {tab === "media" && (
           <div className="mt-6">
-            {/* Sub-tabs */}
-            <div className="flex flex-wrap gap-2 mb-4">
-              <SubTab
-                label="All"
-                count={(media.length ? media : fallback).length}
-                active={sub === "all"}
-                onClick={() => setSub("all")}
-              />
-              <SubTab
-                label="Images"
-                count={images.length}
-                active={sub === "images"}
-                onClick={() => setSub("images")}
-              />
-              <SubTab
-                label="Videos"
-                count={videos.length}
-                active={sub === "videos"}
-                onClick={() => setSub("videos")}
-              />
-            </div>
+            {images.length > 0 && videos.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-4">
+                <SubTab
+                  label="All"
+                  count={media.length}
+                  active={sub === "all"}
+                  onClick={() => setSub("all")}
+                />
+                <SubTab
+                  label="Images"
+                  count={images.length}
+                  active={sub === "images"}
+                  onClick={() => setSub("images")}
+                />
+                <SubTab
+                  label="Videos"
+                  count={videos.length}
+                  active={sub === "videos"}
+                  onClick={() => setSub("videos")}
+                />
+              </div>
+            )}
 
             {/* Grid */}
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-              {visible.map((m, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setLightbox(m)}
-                  className="group overflow-hidden rounded-xl2 border border-white/10 bg-white/[0.03]"
-                >
-                  {m.type === "video" ? (
-                    <div className="relative aspect-video">
-                      <video
-                        className="w-full h-full object-cover"
-                        src={m.src}
-                        preload="metadata"
-                        muted
-                      />
-                      <div className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 group-hover:opacity-100 transition">
-                        <span className="rounded-full bg-white/90 text-black text-xs px-2 py-1">
-                          View
-                        </span>
+              {visible.map((m, idx) =>
+                m.external ? (
+                  <a
+                    key={m.src}
+                    href={m.src}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="video-link"
+                  >
+                    <span aria-hidden="true">▶</span>Watch {project.name} demo ↗
+                  </a>
+                ) : (
+                  <button
+                    key={idx}
+                    onClick={() => setLightbox(m)}
+                    className="group overflow-hidden rounded-xl2 border border-white/10 bg-white/[0.03]"
+                  >
+                    {m.type === "video" ? (
+                      <div className="relative aspect-video">
+                        <video
+                          className="w-full h-full object-cover"
+                          src={m.src}
+                          preload="metadata"
+                          muted
+                        />
+                        <div className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 group-hover:opacity-100 transition">
+                          <span className="rounded-full bg-white/90 text-black text-xs px-2 py-1">
+                            View
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <img
-                      src={m.src}
-                      alt={m.alt || "media"}
-                      className="w-full h-full object-cover aspect-video"
-                    />
-                  )}
-                  {(m.caption || m.alt) && (
-                    <div className="px-3 py-2 text-[11px] text-text/70 text-left">
-                      {m.caption || m.alt}
-                    </div>
-                  )}
-                </button>
-              ))}
+                    ) : (
+                      <img
+                        src={m.src}
+                        alt={m.alt || "media"}
+                        className="w-full h-full object-cover aspect-video"
+                      />
+                    )}
+                    {(m.caption || m.alt) && (
+                      <div className="px-3 py-2 text-[11px] text-text/70 text-left">
+                        {m.caption || m.alt}
+                      </div>
+                    )}
+                  </button>
+                )
+              )}
             </div>
           </div>
         )}
