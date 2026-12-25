@@ -26,10 +26,11 @@ To run the browser checks with the same Playwright version as CI, run these comm
 npm ci --prefix scripts/ci --ignore-scripts
 scripts/ci/node_modules/.bin/playwright install chromium
 NODE_PATH="$PWD/scripts/ci/node_modules" node scripts/check-navigation.cjs
-bash scripts/ci/test-deploy.sh
 ```
 
 Set `CHROMIUM_PATH` to use an existing Chromium executable. The script intercepts all requests, serves files from the local build and blocks external requests. It covers the homepage actions, routes, mobile menu, sample interactions, search, theme, filters, media and résumé.
+
+The separate release simulation requires **Bash 4 or later** and **jq**. Neither is installed by npm. With those tools on your path, run `bash scripts/ci/test-deploy.sh` from the repository root. It uses a fake AWS client.
 
 The interactive project samples use fictional input and deterministic local state. The Q&A is editorial content. Neither calls an AI provider.
 
