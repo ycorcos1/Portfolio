@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { toggleTheme } from "../utils/theme";
 import PortfolioSearch from "./PortfolioSearch";
 
 const pages = [
@@ -58,13 +59,7 @@ export default function Navbar() {
             type="button"
             aria-label="Switch color theme"
             title="Switch color theme"
-            onClick={() => {
-              const theme = document.body.classList.toggle("light") ? "light" : "dark";
-              document.body.classList.remove("theme-retro");
-              try {
-                localStorage.setItem("yc-color", theme);
-              } catch {}
-            }}
+            onClick={toggleTheme}
           >
             <svg
               width="20"

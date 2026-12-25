@@ -12,7 +12,10 @@ export default function Experience() {
       </div>
       <ul className="career">
         {ExperienceList.map((role) => (
-          <RoleCard key={role.company || role.title} role={role} />
+          <RoleCard
+            key={role.slug || [role.company, role.title, role.dates].join("|")}
+            role={role}
+          />
         ))}
       </ul>
     </section>

@@ -45,6 +45,31 @@ async function check(browser, width) {
   await page.goto(origin);
   await loaded("Yahav Corcos");
 
+  if (width === 1366) {
+    const portrait = page.locator(".portrait");
+    await portrait.waitFor();
+    const isLight = () => page.evaluate(() => document.body.classList.contains("light"));
+    if (!(await isLight())) await page.getByRole("button", { name: "Switch color theme" }).click();
+    await page.clock.install();
+    for (const retro of [true, false]) {
+      await portrait.dispatchEvent("pointerdown");
+      await page.clock.fastForward(3100);
+      await portrait.dispatchEvent("pointerup");
+      assert.equal(
+        await page.evaluate(() => document.body.classList.contains("theme-retro")),
+        retro
+      );
+    }
+    assert(await isLight(), "Leaving retro mode should restore light mode");
+    const themeColor = () => page.locator('meta[name="theme-color"]').getAttribute("content");
+    assert.equal(await themeColor(), "#f8faff");
+    await page.getByRole("button", { name: "Switch color theme" }).click();
+    assert.equal(await themeColor(), "#090e18");
+    await page.reload();
+    await loaded("Yahav Corcos");
+    assert.equal(await themeColor(), "#090e18");
+  }
+
   await page.getByRole("link", { name: "View Projects", exact: true }).first().click();
   await loaded("Projects");
   await page.getByRole("heading", { name: "CodeSensei", exact: true }).first().click();

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { toggleRetro } from "../utils/theme";
 import profileImg from "../assets/images/etc/YahavCorcos_CoverPhoto.jpg";
 import { HomepageAbstract } from "../assets/data/HomepageAbstract";
 import { ExperienceList } from "../assets/data/ExperienceList";
@@ -13,10 +14,7 @@ function Portrait() {
   useEffect(() => () => clearTimeout(timer.current), []);
   function hold() {
     cancel();
-    timer.current = setTimeout(() => {
-      document.body.classList.remove("light");
-      document.body.classList.toggle("theme-retro");
-    }, 3000);
+    timer.current = setTimeout(toggleRetro, 3000);
   }
   return (
     <div
@@ -82,7 +80,7 @@ export default function Home() {
         </div>
         {ExperienceList.slice(0, 3).map((role) => (
           <Link
-            key={role.company || role.title}
+            key={role.slug || [role.company, role.title, role.dates].join("|")}
             to={role.expanded ? "/experience/" + role.slug : "/experience"}
           >
             <strong>{role.company || role.title}</strong>

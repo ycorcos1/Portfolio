@@ -22,7 +22,7 @@ export default function Resume() {
       </div>
       <h2>Selected experience</h2>
       {roles.map((role) => (
-        <section key={role.company || role.title}>
+        <section key={role.slug || [role.company, role.title, role.dates].join("|")}>
           <h3>
             {role.title}
             {role.company && " · " + role.company}

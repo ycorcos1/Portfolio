@@ -35,9 +35,13 @@ export default function About() {
                 <div>
                   {c.name}
                   <br />
-                  <a href={c.verifyUrl} target="_blank" rel="noreferrer" className="text-link">
-                    Issued {c.issued} ↗
-                  </a>
+                  {c.verifyUrl ? (
+                    <a href={c.verifyUrl} target="_blank" rel="noreferrer" className="text-link">
+                      {c.issued ? "Issued " + c.issued : "View credential"} ↗
+                    </a>
+                  ) : (
+                    c.issued && <span>Issued {c.issued}</span>
+                  )}
                 </div>
               </div>
             ))}
