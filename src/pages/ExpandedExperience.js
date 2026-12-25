@@ -9,7 +9,6 @@ export default function ExpandedExperience() {
   const nav = useNavigate();
   const data = ExpandedExperienceList[slug];
 
-  useEffect(() => window.scrollTo({ top: 0 }), []);
 
   // If slug doesn't exist, send back to timeline
   useEffect(() => {

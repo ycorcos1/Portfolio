@@ -1,6 +1,6 @@
 // src/App.js
-import React, { lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import React, { lazy, Suspense, useEffect } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "./styles/index.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -17,6 +17,12 @@ const Error = lazy(() => import("./pages/Error"));
 const LoadingPage = lazy(() => import("./pages/LoadingPage"));
 
 function App() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    // Some browsers return a Promise. React effects must not return it as cleanup.
+    window.scrollTo({ top: 0 });
+  }, [pathname]);
+
   return (
     // <div className="App">
     <div className="min-h-screen flex flex-col">

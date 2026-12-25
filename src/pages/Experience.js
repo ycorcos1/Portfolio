@@ -1,12 +1,11 @@
 // src/pages/Experience.js
-import React, { useEffect } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import resumePDF from "../assets/images/etc/CorcosYahav_Resume.pdf";
 import { ExperienceList } from "../assets/data/ExperienceList";
 import RoleCard from "../components/RoleCard";
 
 export default function Experience() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (

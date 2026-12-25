@@ -1,11 +1,10 @@
 // src/pages/Projects.js
-import React, { useEffect } from "react";
+import React from "react";
 import Project from "../components/Project";
 import { ProjectList } from "../assets/data/ProjectList";
 import { ClassProjectsList } from "../assets/data/ClassProjectsList";
 
 export default function Projects() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (

@@ -1,5 +1,5 @@
 // src/pages/About.js
-import React, { useEffect } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { Abstract } from "../assets/data/Abstract";
 import { CertificateList } from "../assets/data/CertificateList";
@@ -9,7 +9,6 @@ import { CourseList } from "../assets/data/CourseList";
 import Course from "../components/Course";
 
 export default function About() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 

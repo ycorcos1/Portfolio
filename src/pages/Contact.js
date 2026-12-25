@@ -1,5 +1,5 @@
 // src/pages/Contact.js
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import emailjs from "@emailjs/browser";
 
@@ -9,7 +9,6 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
 
-  useEffect(() => window.scrollTo({ top: 0 }), []);
 
   const validate = (data) => {
     const e = {};

@@ -1,5 +1,5 @@
 // src/pages/Home.js
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import profileImg from "../assets/images/etc/YahavCorcos_CoverPhoto.jpg";
@@ -7,7 +7,6 @@ import { HomepageAbstract } from "../assets/data/HomepageAbstract";
 import SkillsBand from "../components/SkillsBand";
 
 export default function Home() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
 
   // ---- Retro easter egg: press & hold avatar for 3s ----
   const holdTimer = useRef(null);

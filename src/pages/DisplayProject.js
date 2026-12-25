@@ -177,7 +177,6 @@ function InfoList({ title, items }) {
 }
 
 export default function DisplayProject() {
-  useEffect(() => window.scrollTo({ top: 0 }), []);
   const { slug } = useParams();
   const navigate = useNavigate();
 
