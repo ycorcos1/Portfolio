@@ -1,10 +1,5 @@
-// src/assets/data/Abstract.js
 export const Abstract = [
-  "I am a software developer with a Computer Science degree from Queens College who blends analytical rigor with a creative streak. I have grown into an AI first engineer using agents and structured workflows to ship end to end products quickly while keeping quality high.",
-  "At Alternative Vision Capital, I helped develop and migrate databases to AWS Cloud, strengthening my SQL, AWS, and backend fundamentals while improving data management for real estate workflows.",
-  "At PS Medical Systems, I contributed to eWebStaffing, building credentialing, payroll, and scheduling features with React, Node.js, RESTful APIs, authentication (JWT), and UI/UX refinements that reduced manual effort.",
-  "At Perpetual, I served as a software engineer on FS Investments, building and refining UI components, integrating AWS hosted data, and hardening releases with Testim end to end suites tied into Azure DevOps. I partnered with developers to triage defects, validate AWS S3 and CloudFront workflows, and keep quality bars high before launch.",
-  "Also at Perpetual, I acted as project manager for TaylorMade, running client communication, translating requirements, planning sprints, and supporting developers. I kept timelines on track, aligned stakeholders, and ensured the team shipped reliably.",
-  "Most recently at Gauntlet, I shifted into AI engineering. I write PRDs, break work into atomic tasks, and use agents to implement and validate code through unit, integration, and e2e testing. I have built multiple products in days, including an AI code reviewer, a mobile messaging app with a built in AI agent, an AI powered legal drafting app, an internal enterprise verification platform, and more, while enforcing architectural decisions, constraints, and test coverage.",
-  "Outside of work, I continue building projects that deepen my experience with APIs, cloud, and AI driven tooling. I am passionate about scalable architecture, shipping fast with quality, and applying AI first development to solve real problems.",
+  "I’m Yahav, an AI engineer and full-stack developer in New York City. I studied computer science at Queens College and started out building software for medical staffing teams.",
+  "I’m interested in what happens after a model makes a suggestion. In CodeSensei, developers can inspect a patch before applying it. In IntelliCheck, reviewers can check the evidence behind a flag before deciding what to do.",
+  "My experience in release testing and project management shapes the way I build. I like working across the whole product, from an early prototype to the tests that keep it working.",
 ];

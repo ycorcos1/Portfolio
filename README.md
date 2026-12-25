@@ -1,61 +1,27 @@
-# Personal Portfolio
+# Yahav Corcos | Portfolio
 
-Welcome to my personal portfolio website!  
-This modern, responsive web application showcases my professional journey, skills, and projects in a clean and visually appealing way.
+[Live website](https://www.yahavcorcos.com) · [LinkedIn](https://www.linkedin.com/in/yahavcorcos)
 
-## 🚀 Live Site
+The portfolio uses React, React Router, Tailwind CSS and Framer Motion. Its existing hosting stack uses S3, CloudFront and Route 53.
 
-Visit here: [www.yahavcorcos.com](https://www.yahavcorcos.com)
+## Features
 
----
+- Interactive CodeSensei, StenoAI and IntelliCheck samples with step-by-step architecture notes
+- Project search, shareable filters, an archive and media galleries
+- Keyboard search with Ctrl+K or Cmd+K, a responsive menu and light and dark themes
+- Expandable work history, engineering Q&A and a printer-friendly résumé at `/resume`
+- A contact form when EmailJS is configured, with LinkedIn always available
 
-## ✨ Features
+## Updating content
 
-- **React Framework** – Built with React for a fast, interactive, and dynamic UI.
-- **Tailwind CSS** – Fully styled with Tailwind for a clean, scalable, and responsive design system.
-- **Custom Styling & Components** – Includes personalized design choices such as a radial-gradient background, a circular profile picture on the homepage (desktop only), and unique typography.
-- **Responsive Layout** – Optimized for desktop, tablet, and mobile views, including:
-  - Homepage profile image hidden on mobile for a cleaner layout.
-  - Buttons on the homepage stack vertically for mobile without being full-width.
-- **EmailJS Integration** – Allows direct contact from visitors without requiring backend setup.
-- **AWS Deployment** – Hosted on AWS using:
-  - **Amazon S3** for static hosting
-  - **CloudFront** for global CDN delivery
-  - **Route 53** for domain management
-- **Custom Favicon** – Personalized favicon designed to match the branding of the portfolio.
-- **Framer Motion Animations** – Smooth fade-ins and motion effects for enhanced user experience.
+Edit `src/assets/data/Showcase.js` for the featured projects, `src/assets/data/ProjectList.js` for case studies and links, and `src/assets/data/ExperienceList.js` for the timeline and résumé. The interactive samples live in `src/components/Showcase.js`. Run `npm start` for local development.
 
----
+## Portfolio preview and navigation tests
 
-## 🛠 Tech Stack
+Use `npm ci`, then `npm run build`. The existing AWS deployment is separate from local development. No AWS account is needed for the build or the browser checks.
 
-- **Frontend:** React, Tailwind CSS, Framer Motion
-- **UI Components:** Material-UI (MUI) where applicable
-- **Integration:** EmailJS
-- **Hosting & Deployment:** AWS S3, CloudFront, Route 53
+For the optional browser checks, install Playwright locally with `npm install --no-save --package-lock=false playwright`, then run `npx playwright install chromium` and `node scripts/check-navigation.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable. The script intercepts all requests, serves files from the local build and blocks external requests. It covers the homepage actions, routes, mobile menu, sample interactions, search, theme, filters, media and résumé.
 
----
+The interactive project samples use fictional input and deterministic local state. The Q&A is editorial content. Neither calls an AI provider.
 
-## 📸 Visual Highlights
-
-### Desktop Homepage
-
-- Large circular profile image aligned to the right of hero section.
-- Prominent name and title with “View Projects” and “Contact Me” buttons.
-- Radial-gradient + layered background design.
-
-### Mobile Homepage
-
-- Profile image removed for a cleaner, more focused layout.
-- Call-to-action buttons stacked vertically and left-aligned.
-
----
-
-## 📬 Contact
-
-You can reach me via:
-
-- **Portfolio Contact Form:** [www.yahavcorcos.com/contact](https://www.yahavcorcos.com/contact)
-- **LinkedIn:** [linkedin.com/in/yahavcorcos](https://www.linkedin.com/in/yahavcorcos)
-
----
+All variables beginning with `REACT_APP_` are visible in the client build. Only supply public values. Set `REACT_APP_CURRENT_EMPLOYER` and `REACT_APP_CONTACT_EMAIL` to show an employer or direct contact link. Without all three existing EmailJS settings, the contact page provides a LinkedIn link and any configured email address instead of submitting a form.

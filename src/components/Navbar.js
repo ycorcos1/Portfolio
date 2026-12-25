@@ -1,110 +1,105 @@
-// src/components/Navbar.js
-import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
-import profileImg from "../assets/images/etc/YahavCorcos_CoverPhoto.jpg";
+import React, { useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import PortfolioSearch from "./PortfolioSearch";
 
-const linkBase =
-  "relative px-3 py-2 text-sm font-medium tracking-wide uppercase transition";
-const linkActive = "text-white";
-const linkIdle = "text-text/80 hover:text-white";
+const pages = [
+  ["/", "Home"],
+  ["/projects", "Projects"],
+  ["/experience", "Experience"],
+  ["/about", "About"],
+  ["/contact", "Contact"],
+];
 
-export default function Navbar({ isAdmin = false, setIsAdmin }) {
+export default function Navbar() {
   const [open, setOpen] = useState(false);
-
+  const { pathname } = useLocation();
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
   return (
-    <header className="sticky top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-bg/60 bg-bg/80 border-b border-white/5">
-      <nav className="mx-auto max-w-6xl px-4">
-        <div className="h-16 flex items-center justify-between">
-          <NavLink to="/" className="flex items-center gap-2">
-            <img
-              src={profileImg}
-              alt="Yahav Corcos"
-              className="h-8 w-8 rounded-full object-cover ring-1 ring-brand/30"
-            />
-            <span className="font-display text-lg font-semibold">Yahav</span>
-          </NavLink>
-
-          <button
-            className="md:hidden p-2 rounded-lg hover:bg-white/5 focus:outline-none focus-visible:shadow-glow"
-            aria-label="Toggle menu"
-            onClick={() => setOpen((v) => !v)}
+    <header className="site-header">
+      <nav
+        className="wrap top-nav"
+        aria-label="Main"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
+      >
+        <NavLink
+          className="wordmark"
+          to="/"
+          aria-label="Yahav Corcos homepage"
+          onClick={() => setOpen(false)}
+        >
+          <svg
+            width="43"
+            height="32"
+            viewBox="0 0 46 32"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5"
+            aria-hidden="true"
           >
-            <svg width="24" height="24" fill="none" stroke="currentColor">
-              <path strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+            <path d="M3 4 13 17 23 4M13 16V29" />
+            <path stroke="var(--blue)" d="M43 8a12 12 0 1 0 0 16" />
+          </svg>
+        </NavLink>
+        <div className={"nav-links" + (open ? " expanded" : "")} id="main-links">
+          {pages.map(([to, label]) => (
+            <NavLink key={to} to={to} end={to === "/"} onClick={() => setOpen(false)}>
+              {label}
+            </NavLink>
+          ))}
+        </div>
+        <div className="tools">
+          <PortfolioSearch />
+          <button
+            className="icon-button theme-switch"
+            type="button"
+            aria-label="Switch color theme"
+            title="Switch color theme"
+            onClick={() => {
+              const theme = document.body.classList.toggle("light") ? "light" : "dark";
+              document.body.classList.remove("theme-retro");
+              try {
+                localStorage.setItem("yc-color", theme);
+              } catch {}
+            }}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
             </svg>
           </button>
-
-          <div className="hidden md:flex items-center gap-1">
-            {["/home", "/about", "/experience", "/projects", "/contact"].map(
-              (to, i) => {
-                const label = [
-                  "Home",
-                  "About",
-                  "Experience",
-                  "Projects",
-                  "Contact",
-                ][i];
-                return (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    className={({ isActive }) =>
-                      `${linkBase} ${isActive ? linkActive : linkIdle}`
-                    }
-                  >
-                    {label}
-                    <span className="absolute inset-x-2 -bottom-1 h-px scale-x-0 group-hover:scale-x-100 transition-transform origin-left bg-brand/60" />
-                  </NavLink>
-                );
-              }
-            )}
-            {isAdmin && (
-              <NavLink
-                to="/settings"
-                className={({ isActive }) =>
-                  `${linkBase} ${isActive ? linkActive : linkIdle}`
-                }
-              >
-                Settings
-              </NavLink>
-            )}
-            {isAdmin && (
-              <button
-                onClick={() => setIsAdmin?.(false)}
-                className="ml-2 text-rose-400 hover:text-rose-300 text-sm"
-              >
-                Logout
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            className="icon-button menu-button"
+            aria-controls="main-links"
+            aria-expanded={open}
+            aria-label="Toggle menu"
+            onClick={() => setOpen(!open)}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path d={open ? "M4 4l16 16M4 20 20 4" : "M3 6h18M3 12h18M3 18h18"} />
+            </svg>
+          </button>
         </div>
-
-        {open && (
-          <div className="md:hidden pb-2 space-y-1">
-            {[
-              { to: "/home", label: "Home" },
-              { to: "/about", label: "About" },
-              { to: "/experience", label: "Experience" },
-              { to: "/projects", label: "Projects" },
-              { to: "/contact", label: "Contact" },
-            ].map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `block rounded-lg px-3 py-2 ${
-                    isActive
-                      ? "bg-white/5 text-white"
-                      : "text-text/80 hover:bg-white/5 hover:text-white"
-                  }`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
-          </div>
-        )}
       </nav>
     </header>
   );

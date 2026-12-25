@@ -3,7 +3,7 @@ export const ExpandedExperienceList = {
   "gauntlet-ai": {
     company: "Gauntlet AI",
     title: "Fellow",
-    dates: "Oct 2025 — Present",
+    dates: "Started Oct 2025 · 10 weeks",
     location: "Austin, TX · On-site",
     external: {
       website: "https://gauntletai.com",
@@ -68,7 +68,7 @@ export const ExpandedExperienceList = {
   perpetual: {
     company: "Perpetual",
     title: "Software Engineer / Project Manager",
-    dates: "Mar 2025 — Aug 2025",
+    dates: "Mar 2025 to Aug 2025",
     location: "New York, NY · On-site",
     external: {
       website: null,
@@ -86,7 +86,7 @@ export const ExpandedExperienceList = {
       },
       {
         heading:
-          "FS Investments — QA Automation, Release Quality & Engineering",
+          "FS Investments · QA Automation, Release Quality & Engineering",
         bullets: [
           "Built and maintained a regression suite of ~80–100 Testim E2E tests, with custom JavaScript for UI assertions, redirect accuracy, and API status/payload checks.",
           "Integrated Testim with Azure DevOps pipelines for daily scheduled runs; cut manual regression from hours to minutes and increased release confidence.",
@@ -95,7 +95,7 @@ export const ExpandedExperienceList = {
         ],
       },
       {
-        heading: "TaylorMade Golf — Product & Project Management",
+        heading: "TaylorMade Golf · Product & Project Management",
         bullets: [
           "Directed the redesign of the mobile-app referral system and migration to Webflow CMS; coordinated a designer + engineer in biweekly sprints.",
           "Owned backlog, sprint planning, and status reporting in Notion; ran weekly client + internal check-ins with clear deliverables and risks.",
@@ -135,7 +135,7 @@ export const ExpandedExperienceList = {
   "ps-medical-systems": {
     company: "PS Medical Systems LLC",
     title: "Full Stack Software Developer",
-    dates: "Sep 2023 — Jan 2025",
+    dates: "Sep 2023 to Jan 2025",
     location: "New York, NY · Hybrid",
     external: {
       website: "http://www.psmedicalsys.com/",
@@ -208,7 +208,7 @@ export const ExpandedExperienceList = {
   "pharos-laser-repair": {
     company: "Pharos Laser Repair",
     title: "Web Developer",
-    dates: "Sep 2022 — Aug 2023",
+    dates: "Sep 2022 to Aug 2023",
     location: "New York, NY · Hybrid",
     external: {
       website: "https://pharoslaserrepair.com",

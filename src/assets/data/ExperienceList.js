@@ -1,12 +1,20 @@
 // src/assets/data/ExperienceList.js
 export const ExperienceList = [
   {
+    title: "AI Engineer",
+    company: process.env.REACT_APP_CURRENT_EMPLOYER || "",
+    dates: "Present",
+    location: "New York City",
+    highlights: [],
+    tags: [],
+  },
+  {
     company: "Gauntlet AI",
     title: "Fellow",
-    dates: "Oct 2025 — Present",
+    dates: "Started Oct 2025 · 10 weeks",
     location: "Austin, TX · On-site",
     highlights: [
-      "Built AI-first products end to end (CodeSensei, IntelliCheck, StenoAI) using a PRD + task-list workflow and agent-driven execution.",
+      "Built CodeSensei for inline code review, StenoAI for legal drafting and IntelliCheck for company verification.",
       "Owned Bedrock/Claude and OpenAI integrations with guardrails, chunking, retries, and cost controls across multiple apps.",
       "Structured data/infra on AWS (S3, CloudFront, API Gateway/ALB, Lambda/ECS, RDS/Postgres, DynamoDB, SQS, Cognito/ JWT) for secure, scalable deployments.",
       "Implemented collaborative experiences (real-time editors, anchored threads, multi-user dashboards) with optimistic state and pagination for large datasets.",
@@ -27,10 +35,10 @@ export const ExperienceList = [
   {
     company: "Perpetual",
     title: "Software Engineer / Project Manager",
-    dates: "Mar 2025 — Aug 2025",
+    dates: "Mar 2025 to Aug 2025",
     location: "New York, NY · On-site",
     highlights: [
-      "Owned QA automation and release quality for FS Investments, building 80–100 automated Testim tests, integrated with Azure DevOps to cut regression cycles from hours to minutes.",
+      "Cut regression testing from hours to minutes at FS Investments by integrating 80–100 automated Testim tests with Azure DevOps.",
       "Validated and configured AWS services (S3, CloudFront, CloudWatch, Lambda) to support automated workflows and ensure reliable deployments.",
       "Directed TaylorMade Golf's mobile referral system redesign and CMS migration to Webflow, coordinating a small team in agile sprints.",
       "Proposed and delivered a new Figma prototype (wedge comparison tool) that drove a 10% increase in app usage, while improving reliability by resolving long-standing referral bugs.",
@@ -49,7 +57,7 @@ export const ExperienceList = [
   {
     company: "PS Medical Systems LLC",
     title: "Full Stack Software Developer",
-    dates: "Sep 2023 — Jan 2025",
+    dates: "Sep 2023 to Jan 2025",
     location: "New York, NY · Hybrid",
     highlights: [
       "Delivered features across credentialing, scheduling, payroll, and billing in the eWebStaffing platform for medical-staffing agencies.",
@@ -73,7 +81,7 @@ export const ExperienceList = [
     company: "Pharos Laser Repair",
     slug: "pharos-laser-repair",
     title: "Web Developer",
-    dates: "Sep 2022 — Aug 2023",
+    dates: "Sep 2022 to Aug 2023",
     location: "New York, NY · Hybrid",
     highlights: [
       "Designed and developed a responsive React website with accessible, mobile-first layouts and interactive service sections.",
@@ -107,7 +115,7 @@ export const ExperienceList = [
   {
     company: "Alternative Vision Capital",
     title: "Intern",
-    dates: "May 2021 — Aug 2021",
+    dates: "May 2021 to Aug 2021",
     location: "New York, NY · On-site",
     highlights: [
       "Created a database compiling county zoning ordinances, enabling faster identification of subdivision opportunities.",
@@ -119,7 +127,7 @@ export const ExperienceList = [
   {
     company: "Queens College",
     title: "B.A. in Computer Science – Student",
-    dates: "Jan 2021 — Aug 2023",
+    dates: "Jan 2021 to Aug 2023",
     location: "Flushing, Queens, NY",
     highlights: [
       "Built a strong foundation in programming fundamentals, data structures, algorithms, and software engineering principles.",

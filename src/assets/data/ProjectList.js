@@ -31,7 +31,8 @@ export const ProjectList = [
     demo: "https://www.youtube.com/watch?v=0vfl7gMTeXw",
     description:
       "AI-powered inline code review web app with anchored threads, diff patches, and Bedrock insights inside a Monaco editor experience.",
-    website: "https://main.dnq80x6al42k7.amplifyapp.com/",
+    // Retain the deployment URL for rechecking before relisting.
+    unverifiedWebsite: "https://main.dnq80x6al42k7.amplifyapp.com/",
     cover: codesenseiMedia.cover,
     media: codesenseiMedia.media,
     summary: {
@@ -76,7 +77,8 @@ export const ProjectList = [
     demo: "https://www.youtube.com/watch?v=TFAjbkhNUgQ",
     description:
       "AI-powered legal drafting assistant that turns uploaded case files into demand letters with Bedrock (Claude), templates, real-time collaboration, and secure AWS storage.",
-    website: "https://d2m2ob9ztbwghm.cloudfront.net/",
+    // Retain the deployment URL for rechecking before relisting.
+    unverifiedWebsite: "https://d2m2ob9ztbwghm.cloudfront.net/",
     cover: stenoAiMedia.cover,
     media: stenoAiMedia.media,
     summary: {
@@ -181,7 +183,6 @@ export const ProjectList = [
       "Automated checks: WHOIS, DNS, MX, website scraping; hybrid rule + GPT-4 adjustments into a 0–100 risk score.",
       "Operator dashboard with search/filters, status management, bulk upload, reanalysis, notes, and exports (PDF/JSON).",
       "Document management via presigned S3 URLs; analysis history with versioning and comparisons.",
-      "Internal tool: admins add operators; test login available (ycorcos26@gmail.com / Testing123).",
       "Structured logging, polling for status, and optional auto-approval for low-risk cases.",
     ],
     challenges: [
@@ -427,7 +428,6 @@ export const ProjectList = [
     name: "AWS Quiz App (Solutions Architect Associate)",
     slug: "aws-quiz-app",
     skills: "React.js, Node.JS, JavaScript, HTML, CSS, Vercel",
-    sourcecode: "https://github.com/ycorcos1/aws-sa-quiz-app",
     description:
       "Interactive AWS SAA practice app with reveal/practice modes, topic filtering, keyboard navigation, and theme persistence—shipped as a static deploy for fast loads.",
     website: "https://awsquiz-git-master-yahav-corcos-projects.vercel.app/",
@@ -513,7 +513,7 @@ export const ProjectList = [
     name: "LiveBall",
     slug: "liveball",
     skills: "Chrome Developer Tools, JavaScript, HTML, Web API (api-sports)",
-    sourcecode: "https://github.com/ycorcos1/LiveBall/tree/main",
+    sourcecode: "https://github.com/ycorcos1/LiveBall",
     description:
       "Chrome extension that shows the current day’s NBA slate with live score updates using API-SPORTS.",
     website: "https://liveball.s3.us-east-2.amazonaws.com/index.html",
@@ -595,7 +595,6 @@ export const ProjectList = [
     name: "SmartSummarizer",
     slug: "smartsummarizer",
     skills: "React, Node.js, JavaScript, HTML, CSS, Vercel, Hugging Face API",
-    sourcecode: "https://github.com/ycorcos1/Smart-Summarizer",
     description:
       "Summarizes long-form text into concise takeaways using NLP models with copy and PDF export support.",
     website: "https://smart-summarizer-ten.vercel.app",
@@ -790,7 +789,7 @@ export const ProjectList = [
     name: "Wordle Clone",
     slug: "wordle-clone",
     skills: "React.js, Node.JS, JavaScript, HTML, CSS",
-    sourcecode: "https://github.com/ycorcos1/Wordle-Clone",
+    sourcecode: "https://github.com/ycorcos1/wordle-clone",
     description:
       "Faithful Wordle clone with keyboard interactions, color feedback, and game state handling.",
     website: "http://react-wordle-clone.s3-website-us-east-1.amazonaws.com/",

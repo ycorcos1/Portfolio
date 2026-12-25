@@ -11,21 +11,26 @@ assert(fs.existsSync(path.join(root, "index.html")), "Build the site first");
 async function check(browser, width) {
   const page = await browser.newPage({ viewport: { width, height: 880 }, reducedMotion: "reduce" });
   const errors = [];
-  page.on("pageerror", e => errors.push(e.message));
+  page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(4000);
-  await page.route("**/*", route => {
+  await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
     const file = path.resolve(root, "." + decodeURIComponent(url.pathname));
     if (!file.startsWith(root + path.sep) && file !== root) return route.abort();
-    return route.fulfill({ path: route.request().isNavigationRequest() ? path.join(root, "index.html") : file });
+    return route.fulfill({
+      path: route.request().isNavigationRequest() ? path.join(root, "index.html") : file,
+    });
   });
 
   async function loaded(text) {
     try {
       await page.locator("main h1").filter({ hasText: text }).first().waitFor();
       assert.deepEqual(errors, []);
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page overflow");
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        "page overflow"
+      );
     } catch (error) {
       throw new Error([page.url(), ...errors, error.message].join(" | "));
     }
@@ -39,20 +44,64 @@ async function check(browser, width) {
   }
   await page.goto(origin);
   await loaded("Yahav Corcos");
-  console.log(width, "scrollTo returns", await page.evaluate(() => typeof window.scrollTo({top:0})?.then));
-  await page.getByRole("link", { name: "View Projects", exact:true }).first().click();
+
+  await page.getByRole("link", { name: "View Projects", exact: true }).first().click();
   await loaded("Projects");
-  await page.getByRole("heading", { name:"CodeSensei", exact:true }).first().click();
+  await page.getByRole("heading", { name: "CodeSensei", exact: true }).first().click();
   await loaded("CodeSensei");
   await page.goBack();
   await loaded("Projects");
   await nav("Home", "Yahav Corcos");
-  await page.getByRole("link", { name:"Contact Me", exact:true }).first().click();
+  await page.getByRole("link", { name: "Contact Me", exact: true }).first().click();
   await loaded("Contact");
   await nav("About", "About");
   await nav("Experience", "Experience");
   await nav("Projects", "Projects");
   await nav("Home", "Yahav Corcos");
+  await page.getByRole("button", { name: "Apply fix", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Apply fix" }).click();
+  assert((await page.locator("output").innerText()).includes("Guest"));
+  await page.getByRole("button", { name: "Undo fix" }).click();
+  await page.getByRole("button", { name: "StenoAI" }).click();
+  await page.getByRole("button", { name: "Make concise" }).click();
+  await page.getByText("Revision 2").waitFor();
+  await page.getByRole("button", { name: "IntelliCheck" }).click();
+  await page.getByRole("button", { name: "Request document" }).click();
+  await page.getByText("Request drafted").waitFor();
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("searchbox");
+  await search.fill("codeSensei");
+  await search.press("Enter");
+  await loaded("CodeSensei");
+  await page.getByRole("button", { name: "Lambda", exact: true }).click();
+  await page.getByRole("button", { name: "Media", exact: true }).click();
+  const demo = page.getByRole("link", { name: /Watch CodeSensei demo/ });
+  assert((await demo.getAttribute("href")).startsWith("https://www.youtube.com/"));
+  await nav("Projects", "Projects");
+  await page.getByRole("button", { name: "Mobile", exact: true }).click();
+  await page.getByRole("heading", { name: "Whisper" }).click();
+  await loaded("Whisper");
+  await page.getByText("← Back to Projects").click();
+  await loaded("Projects");
+  assert(page.url().includes("area=Mobile"));
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("searchbox").fill("lambda");
+  assert((await page.locator(".project-tile").count()) > 0);
+  await page.getByRole("searchbox").fill("");
+  await page.getByRole("button", { name: "Switch color theme" }).click();
+  await nav("About", "About");
+  await page.getByRole("button", { name: "Switch color theme" }).click();
+  await nav("Experience", "Experience");
+  await page.getByText("Read about Perpetual", { exact: false }).click();
+  await loaded("Software Engineer");
+  await page.goto(origin + "/projects/not-a-project");
+  await loaded("Projects");
+  await page.goto(origin + "/experience/unknown");
+  await loaded("Experience");
+  console.log("Interactions passed at " + width);
+  await page.goto(origin + "/resume");
+  await loaded("Yahav Corcos");
+  await page.getByRole("button", { name: "Print / Save PDF" }).waitFor();
   await page.close();
   console.log("Navigation passed at " + width + "px");
 }
@@ -63,4 +112,7 @@ async function check(browser, width) {
   } finally {
     await browser.close();
   }
-})().catch(error => { console.error(error.message); process.exitCode = 1; });
+})().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
