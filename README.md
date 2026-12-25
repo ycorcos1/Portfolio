@@ -14,14 +14,27 @@ The portfolio uses React, React Router, Tailwind CSS and Framer Motion. Its exis
 
 ## Updating content
 
-Edit `src/assets/data/Showcase.js` for the featured projects, `src/assets/data/ProjectList.js` for case studies and links, and `src/assets/data/ExperienceList.js` for the timeline and résumé. The interactive samples live in `src/components/Showcase.js`. Run `npm start` for local development.
+Edit `src/assets/data/Showcase.js` for the featured projects, `src/assets/data/ProjectList.js` for case studies, source repositories and video walkthroughs, and `src/assets/data/ExperienceList.js` for the timeline and résumé. The interactive samples live in `src/components/Showcase.js`. Run `npm start` for local development.
 
 ## Portfolio preview and navigation tests
 
 Use `npm ci`, then `npm run build`. The existing AWS deployment is separate from local development. No AWS account is needed for the build or the browser checks.
 
-For the optional browser checks, install Playwright locally with `npm install --no-save --package-lock=false playwright`, then run `npx playwright install chromium` and `node scripts/check-navigation.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable. The script intercepts all requests, serves files from the local build and blocks external requests. It covers the homepage actions, routes, mobile menu, sample interactions, search, theme, filters, media and résumé.
+To run the browser checks with the same Playwright version as CI, run these commands from the repository root after building.
+
+```sh
+npm ci --prefix scripts/ci --ignore-scripts
+scripts/ci/node_modules/.bin/playwright install chromium
+NODE_PATH="$PWD/scripts/ci/node_modules" node scripts/check-navigation.cjs
+bash scripts/ci/test-deploy.sh
+```
+
+Set `CHROMIUM_PATH` to use an existing Chromium executable. The script intercepts all requests, serves files from the local build and blocks external requests. It covers the homepage actions, routes, mobile menu, sample interactions, search, theme, filters, media and résumé.
 
 The interactive project samples use fictional input and deterministic local state. The Q&A is editorial content. Neither calls an AI provider.
 
 All variables beginning with `REACT_APP_` are visible in the client build. Only supply public values. Set `REACT_APP_CURRENT_EMPLOYER` and `REACT_APP_CONTACT_EMAIL` to show an employer or direct contact link. Without all three existing EmailJS settings, the contact page provides a LinkedIn link and any configured email address instead of submitting a form.
+
+## Automated checks and publishing
+
+[GitHub Actions](.github/workflows/portfolio.yml) builds and tests pull requests into `master` and pushes to `master` while this repository is public. Publishing to the existing S3 and CloudFront site is disabled by default. See the [deployment guide](DEPLOYMENT.md) for setup, costs, safeguards and recovery.
