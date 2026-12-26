@@ -155,8 +155,7 @@ body :focus-visible {
   display: none;
 }
 .icon-button:hover,
-.finder a:hover,
-.home-jobs > a:hover {
+.finder a:hover {
   background: var(--wash);
 }
 .finder {
@@ -658,20 +657,6 @@ body :focus-visible {
 .skills > h2 {
   margin-bottom: 24px;
 }
-.home-jobs > a {
-  padding: 22px 0;
-  display: grid;
-  grid-template-columns: 1fr 1.2fr 0.8fr;
-  gap: 14px;
-  border-top: 1px solid var(--line);
-}
-.home-jobs > a span {
-  color: var(--muted);
-  font-size: 15px;
-}
-.home-jobs > a span:last-child {
-  text-align: right;
-}
 .skill-groups {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -809,42 +794,185 @@ body :focus-visible {
 .video-link span {
   font-size: 26px;
 }
+
 .career {
-  margin-top: 34px;
+  --mark: 52px;
+  --gap: 20px;
+  position: relative;
+  margin-top: 24px;
+}
+.career::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--mark) / 2);
+  top: 46px;
+  bottom: 46px;
+  width: 2px;
+  background: linear-gradient(var(--blue), var(--line) 310px);
 }
 .career > li {
+  position: relative;
+}
+.career > li + li::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto calc(var(--mark) + var(--gap));
+  height: 1px;
+  background: var(--line);
+}
+.job-row {
   display: grid;
-  grid-template-columns: 1fr 3fr;
-  gap: 25px;
-  border-top: 1px solid var(--line);
-  padding: 32px 0;
+  grid-template-columns: var(--mark) minmax(0, 1fr) auto 28px;
+  align-items: center;
+  column-gap: var(--gap);
+  padding-block: 24px;
+  list-style: none;
+}
+summary.job-row {
+  cursor: pointer;
+}
+.job-row::-webkit-details-marker {
+  display: none;
+}
+.employer-mark {
+  display: grid;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--blue);
+  border-radius: 15px;
+  font: 700 14px var(--mono);
+  box-shadow: 0 0 0 6px var(--surface);
+}
+.employer-mark svg {
+  width: 67%;
+}
+.employer-mark[data-company="perpetual"],
+.employer-mark:has(.queens) {
+  background: white;
+}
+.employer-mark[data-company="gauntlet-ai"] {
+  background: black;
+}
+.queens {
+  color: #191619;
+  font:
+    30px/0.95 Georgia,
+    serif;
+  border-bottom: 2px solid #c61c39;
+}
+.job-heading strong {
+  display: block;
+  font:
+    700 clamp(18px, 2vw, 23px)/1.23 "Space Grotesk",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.job-heading span,
+.job-dates span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
 }
 .job-dates {
   font-size: 14px;
+  text-align: right;
   color: var(--muted);
-  line-height: 1.8;
 }
-.career h2,
-.about-grid h2 {
-  font-size: 25px;
+.career > li:first-child .job-dates {
+  color: var(--blue);
+  font-weight: 600;
 }
-.career h3 {
-  font-size: 18px;
-  margin: 8px 0 16px;
-  color: var(--muted);
-  letter-spacing: -0.015em;
+.job-toggle {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  height: 28px;
+  color: var(--blue);
 }
-.career summary {
-  padding: 12px 0;
-  font-size: 14px;
-  cursor: pointer;
+.job-toggle::after,
+.job-toggle::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 10px;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.2s;
+}
+.job-toggle::after {
+  transform: rotate(90deg);
+}
+.career details[open] .job-toggle::after {
+  transform: rotate(0);
+}
+.career details[open] .job-toggle,
+.job-row:hover .job-toggle {
+  background: var(--wash);
+  border-color: currentColor;
+}
+.career details[open] strong,
+summary.job-row:hover strong {
+  color: var(--blue);
+}
+.job-body {
+  margin-left: calc(var(--mark) + var(--gap));
+  padding: 0 0 24px;
+  max-width: 76ch;
 }
 .career ul {
-  padding-left: 18px;
+  padding: 14px 0 0 18px;
   list-style: disc;
 }
 .career ul li + li {
   margin-top: 10px;
+}
+.career li::marker {
+  color: var(--blue);
+}
+.job-body .stack {
+  margin: 12px 0 4px;
+}
+.about-grid h2 {
+  font-size: 25px;
+}
+
+@media (max-width: 800px) {
+  .career {
+    --mark: 38px;
+    --gap: 12px;
+  }
+  .employer-mark {
+    border-radius: 11px;
+    font-size: 12px;
+  }
+  .queens {
+    font-size: 23px;
+  }
+  .job-row {
+    grid-template-columns: var(--mark) 1fr 28px;
+    align-items: start;
+    padding-block: 20px;
+  }
+  .job-dates {
+    grid-area: 2 / 2 / auto / -1;
+    margin-top: 6px;
+    text-align: left;
+    font-size: 13px;
+  }
+  .job-heading span,
+  .job-body {
+    font-size: 14px;
+  }
+  .job-dates span {
+    margin-top: 1px;
+  }
+  .career {
+    margin-top: 12px;
+  }
 }
 .about-grid {
   margin-top: 30px;
@@ -959,7 +1087,7 @@ body :focus-visible {
   .hero-inner {
     display: block;
     position: relative;
-    padding-block: 47px 30px;
+    padding-block: 30px 20px;
   }
   .intro h1 {
     font-size: clamp(37px, 8.7vw, 57px);
@@ -967,7 +1095,7 @@ body :focus-visible {
   }
   .portrait {
     position: absolute;
-    top: 38px;
+    top: 25px;
     right: 2%;
     width: 17%;
     max-width: 90px;
@@ -1003,26 +1131,26 @@ body :focus-visible {
     font-size: clamp(22px, 5.6vw, 27px);
   }
   .showcase,
-  .project-lab,
-  .career > li,
-  .home-jobs > a {
-    grid-template-columns: 1fr;
+  .project-lab {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .home-jobs > a {
-    gap: 5px;
-    padding: 17px 0;
+  .showcase .preview-stage {
+    grid-row: 1;
   }
-  .home-jobs > a span:last-child {
-    text-align: left;
+  .work {
+    padding-top: 22px;
+  }
+  .showcase .snippet {
+    padding: 9px 0;
+    min-height: 9.25em;
+  }
+  .showcase .mini-editor > p {
     font-size: 13px;
-  }
-  .career > li {
-    gap: 14px;
-    padding: 24px 0;
+    padding-block: 8px;
   }
   .project-picker {
     gap: clamp(13px, 5vw, 26px);
-    margin: 12px 0;
+    margin: 5px 0 12px;
   }
   .project-picker button {
     font-size: 13px;
@@ -1127,7 +1255,7 @@ body :focus-visible {
   margin-top: 6px;
   color: var(--muted);
 }
-.resume a {
+.resume a:not(.action) {
   color: var(--blue);
   font-weight: 500;
 }
@@ -1148,6 +1276,10 @@ body :focus-visible {
   font-size: 14px;
 }
 @media print {
+  html:has(.resume) {
+    color-scheme: light;
+    background: white !important;
+  }
   body:has(.resume) {
     --ink: #111;
     --surface: #fff;
@@ -1157,10 +1289,10 @@ body :focus-visible {
     background: white !important;
     color: black !important;
     font:
-      10pt/1.32 Arial,
+      10.5pt/1.4 Arial,
       sans-serif !important;
   }
-  body:has(.resume) :is(.site-header, footer, button, .skip),
+  body:has(.resume) :is(.site-header, footer, button, .skip, .resume-actions),
   body:has(.resume):before {
     display: none !important;
   }
@@ -1175,12 +1307,22 @@ body :focus-visible {
     letter-spacing: 0 !important;
   }
   .resume .section-row h1 {
-    font-size: 24pt;
+    font-size: 26pt;
   }
   .resume h2 {
     font-size: 14pt;
-    margin: 10pt 0 5pt;
+    margin: 14pt 0 6pt;
     padding-bottom: 3pt;
+  }
+  body:has(.resume) .resume h2 {
+    color: #1a3968 !important;
+    border-color: #95a8c0;
+  }
+  .resume .job-line {
+    display: flex;
+    gap: 5pt;
+    justify-content: space-between;
+    align-items: baseline;
   }
   .resume h3 {
     font-size: 11pt;
@@ -1196,13 +1338,13 @@ body :focus-visible {
   }
   .resume .dates {
     display: inline;
-    margin-left: 6pt;
+    white-space: nowrap;
   }
   .resume section {
     break-inside: avoid;
   }
   .resume section + section {
-    margin-top: 7pt;
+    margin-top: 9pt;
   }
   .resume p {
     margin-top: 2pt;
@@ -1233,4 +1375,202 @@ body :focus-visible {
   color: var(--muted);
   line-height: 1.7;
   margin-top: 5px;
+}
+
+.contact-card,
+.case-title,
+.resume-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.contact-card,
+.case-title {
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.contact-card {
+  background: var(--panel);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: clamp(16px, 4vw, 28px);
+}
+.email-address {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+  font-size: clamp(18px, 4.4vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.email-address:hover {
+  color: var(--blue);
+}
+.copy-control {
+  max-width: 100%;
+}
+.copy-control label,
+.copy-control input {
+  display: block;
+  font-size: 14px;
+  margin-top: 6px;
+  max-width: 100%;
+}
+.copy-control input {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.case-title .action {
+  min-height: 42px;
+  font-size: 14px;
+  color: var(--blue);
+}
+
+.resume-actions .action {
+  padding-inline: 14px;
+  font-size: 14px;
+}
+.resume-actions .primary {
+  color: #071225;
+}
+.light .resume-actions .primary {
+  color: white;
+}
+
+.themed-project {
+  --blue: var(--accent-dark);
+  --wash: color-mix(in srgb, var(--blue) 10%, transparent);
+}
+.light .themed-project {
+  --blue: var(--accent-light);
+}
+.theme-retro .themed-project {
+  --blue: #58ffab;
+}
+.themed-project .demo-foot button {
+  background: var(--accent-dark);
+}
+.themed-project .preview-bar span + span {
+  color: var(--accent-dark);
+}
+.case-study {
+  background: radial-gradient(ellipse 650px 360px at 25% 0, var(--wash), transparent);
+  overflow-wrap: anywhere;
+}
+.case-study .project-summary > div {
+  border-top: 2px solid var(--blue);
+}
+.case-study .project-summary .uppercase,
+.case-study h3.uppercase {
+  color: var(--blue);
+  font-weight: 600;
+  letter-spacing: 0.065em;
+}
+.case-study :is(.active-tab, a.bg-brand) {
+  background: var(--blue);
+  color: var(--surface);
+}
+.case-study .active-tab-label {
+  color: var(--surface);
+}
+.case-study .flow-header {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.flow-header h2 {
+  font-size: clamp(21px, 2.3vw, 27px);
+  letter-spacing: -0.04em;
+}
+.flow-header button {
+  font-size: 13px;
+  color: var(--blue);
+  border: 0;
+  padding-inline: 2px;
+}
+.case-study .flow-path {
+  display: grid;
+  grid-template-columns: 1fr 0.38fr 1fr 0.38fr 1fr;
+  gap: 0;
+  margin: 10px 0 18px;
+}
+.flow-path button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: clamp(12px, 1.4vw, 14px);
+  padding: 12px 2px;
+  transition:
+    color 0.25s,
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.flow-path > span {
+  position: relative;
+  background: var(--line);
+  height: 2px;
+}
+.flow-path > span::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border-top: 2px solid var(--muted);
+  border-right: 2px solid var(--muted);
+}
+.flow-path .passed,
+.flow-path .travel {
+  background: var(--blue);
+}
+.flow-path :is(.passed, .travel)::after {
+  border-color: var(--blue);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-path .travel::before {
+    position: absolute;
+    content: "";
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 8px 2px var(--blue);
+    animation: transit 3.2s ease-in-out both;
+  }
+  @keyframes transit {
+    from {
+      left: 0;
+    }
+    to {
+      left: calc(100% - 8px);
+    }
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :is(.career > li, .work, .skills, .questions, .project-tile, .project-summary, .closing):not(
+      :focus-within
+    ) {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0.55;
+        translate: 0 12px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+  }
 }

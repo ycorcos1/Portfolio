@@ -1,10 +1,9 @@
 // src/assets/data/ExperienceList.js
 export const ExperienceList = [
   {
-    title: "AI Engineer",
-    company: process.env.REACT_APP_CURRENT_EMPLOYER || "",
-    dates: "Present",
-    location: "New York City",
+    title: "SI Engineer",
+    company: process.env.REACT_APP_CURRENT_EMPLOYER || "U.S. Department of the Treasury",
+    dates: "Mar 2026 to Present",
     highlights: [],
     tags: [],
   },

@@ -4,25 +4,27 @@ const { chromium } = require("playwright");
 const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
-const root = path.resolve(process.env.BUILD_PATH || "build");
-const origin = "http://localhost:4200";
+const http = require("node:http");
+const { once } = require("node:events");
+const { root, origin: production, serveBuild } = require("./ci/local-site.cjs");
 assert(fs.existsSync(path.join(root, "index.html")), "Build the site first");
 
-async function check(browser, width) {
+async function check(browser, width, origin) {
   const page = await browser.newPage({ viewport: { width, height: 880 }, reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(4000);
-  await page.route("**/*", (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== origin) return route.abort();
-    const file = path.resolve(root, "." + decodeURIComponent(url.pathname));
-    if (!file.startsWith(root + path.sep) && file !== root) return route.abort();
-    return route.fulfill({
-      path: route.request().isNavigationRequest() ? path.join(root, "index.html") : file,
+  await serveBuild(page, origin);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value) => {
+          window.lastCopy = value;
+        },
+      },
+      configurable: true,
     });
   });
-
   async function loaded(text) {
     try {
       await page.locator("main h1").filter({ hasText: text }).first().waitFor();
@@ -42,6 +44,17 @@ async function check(browser, width) {
     await bar.getByRole("link", { name, exact: true }).click();
     await loaded(heading);
   }
+  await page.goto(origin + "/index.html?from=test#main");
+  await loaded("Yahav Corcos");
+  assert.equal(page.url(), origin + "/?from=test#main");
+  const folder = await page.locator('meta[name="publications"]').getAttribute("content");
+  assert.match(folder, /^\/static\/share\/[a-f0-9]{16}$/);
+  if (width === 390) {
+    const demo = await page.getByRole("button", { name: "Apply fix" }).boundingBox();
+    assert(demo.y + demo.height <= 844, "Mobile demo should fit on the first screen");
+  }
+  const download = page.locator(".hero a[download]");
+  assert.equal(await download.getAttribute("href"), folder + "/Yahav-Corcos-Resume.pdf");
   await page.goto(origin);
   await loaded("Yahav Corcos");
 
@@ -79,6 +92,11 @@ async function check(browser, width) {
   await nav("Home", "Yahav Corcos");
   await page.getByRole("link", { name: "Contact Me", exact: true }).first().click();
   await loaded("Contact");
+  const mail = page.locator(".email-address");
+  const address = await mail.innerText();
+  assert.equal(await mail.getAttribute("href"), "mailto:" + address);
+  await page.getByRole("button", { name: "Copy email" }).click();
+  assert.equal(await page.evaluate(() => window.lastCopy), address);
   await nav("About", "About");
   await nav("Experience", "Experience");
   await nav("Projects", "Projects");
@@ -98,7 +116,27 @@ async function check(browser, width) {
   await search.fill("codeSensei");
   await search.press("Enter");
   await loaded("CodeSensei");
+  await page.getByRole("button", { name: "Play flow" }).click();
+  await page.getByRole("button", { name: "Pause" }).click();
   await page.getByRole("button", { name: "Lambda", exact: true }).click();
+  await page.locator(".flow p").filter({ hasText: "assembles" }).waitFor();
+  if (width === 1366) {
+    await page.getByRole("button", { name: "Play flow" }).click();
+    await page.clock.fastForward(3300);
+    await page.getByRole("button", { name: "Replay" }).waitFor();
+    await page.getByRole("button", { name: "Replay" }).click();
+    await page.getByRole("button", { name: "Pause" }).click();
+    assert.equal(await page.locator(".flow-path [aria-pressed=true]").innerText(), "Monaco");
+  }
+  await page.getByRole("button", { name: "Copy share link" }).click();
+  const link = await page.evaluate(() => window.lastCopy);
+  assert.equal(link, origin + folder + "/codesensei.html");
+  await page.goto(link);
+  await loaded("CodeSensei");
+  assert.equal(page.url(), origin + "/projects/codesensei");
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.getByRole("button", { name: "Copy share link" }).click();
+  assert.equal(await page.getByLabel("Copy manually").inputValue(), link);
   await page.getByRole("button", { name: "Media", exact: true }).click();
   const demo = page.getByRole("link", { name: /Watch CodeSensei demo/ });
   assert((await demo.getAttribute("href")).startsWith("https://www.youtube.com/"));
@@ -117,6 +155,10 @@ async function check(browser, width) {
   await nav("About", "About");
   await page.getByRole("button", { name: "Switch color theme" }).click();
   await nav("Experience", "Experience");
+  await page.getByText("Mar 2026 to Present").waitFor();
+  const role = page.locator(".career summary").filter({ hasText: "Perpetual" });
+  await role.focus();
+  await role.press("Enter");
   await page.getByText("Read about Perpetual", { exact: false }).click();
   await loaded("Software Engineer");
   if (width !== 320) {
@@ -144,9 +186,16 @@ async function check(browser, width) {
       assert.equal(await page.getByRole("link", { name: /live site/i }).count(), 0);
     }
     for (const url of urls) {
-      await page.goto(url);
+      const slug = new URL(url).pathname.split("/").pop();
+      const share = folder + "/" + slug;
+      const html = fs.readFileSync(path.join(root, share + ".html"), "utf8");
+      assert(html.includes('property="og:image" content="' + production + share + '.jpg"'));
+      assert(html.includes('name="twitter:card" content="summary_large_image"'));
+      assert(fs.statSync(path.join(root, share + ".jpg")).size > 1000);
+      await page.goto(width === 1366 ? origin + share + ".html" : url);
       await page.getByText("← Back to Projects").waitFor();
       await loaded(/.+/);
+      assert.equal(page.url(), url);
       await checkProjectLinks();
       const media = page.getByRole("button", { name: "Media", exact: true });
       if (await media.count()) {
@@ -165,14 +214,41 @@ async function check(browser, width) {
   await page.goto(origin + "/resume");
   await loaded("Yahav Corcos");
   await page.getByRole("button", { name: "Print / Save PDF" }).waitFor();
+  const file = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download PDF" }).click();
+  const pdf = await file;
+  assert.equal(pdf.suggestedFilename(), "Yahav-Corcos-Resume.pdf");
+  assert.equal(
+    fs
+      .readFileSync(await pdf.path())
+      .subarray(0, 5)
+      .toString(),
+    "%PDF-"
+  );
+  assert.deepEqual(errors, []);
   await page.close();
   console.log("Navigation passed at " + width + "px");
 }
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  // Chrome's download manager needs an HTTP response, even when the page is intercepted.
+  const server = http.createServer((req, res) => {
+    if (!/^\/static\/share\/[a-f0-9]{16}\/Yahav-Corcos-Resume\.pdf$/.test(req.url)) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    fs.createReadStream(path.join(root, req.url))
+      .on("error", () => res.destroy())
+      .pipe(res);
+  });
   try {
-    for (const width of [1366, 390, 320]) await check(browser, width);
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const origin = "http://127.0.0.1:" + server.address().port;
+    for (const width of [1366, 390, 320]) await check(browser, width, origin);
   } finally {
+    server.close();
     await browser.close();
   }
 })().catch((error) => {

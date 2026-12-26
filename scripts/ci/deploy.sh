@@ -82,10 +82,13 @@ etag=$(aws s3api get-object "${index[@]}" --query ETag --output text "$tmp/old")
 target="s3://$SITE_BUCKET$SITE_PATH"
 aws s3 sync build/static/ "$target/static/" --size-only --only-show-errors \
   --cache-control 'public,max-age=31536000,immutable'
+# Browsers must revalidate mutable paths. Keep the shared cache lifetime
+# short without paying for an invalidation or deleting previous releases.
+refresh="public,max-age=0,s-maxage=1,must-revalidate"
 aws s3 cp build/ "$target/" --recursive --exclude 'static/*' --exclude index.html \
-  --cache-control 'no-cache' --only-show-errors
+  --cache-control "$refresh" --only-show-errors
 aws s3api put-object "${index[@]}" --body build/index.html --if-match "$etag" \
-  --content-type 'text/html; charset=utf-8' --cache-control 'no-cache' >/dev/null
+  --content-type 'text/html; charset=utf-8' --cache-control "$refresh" >/dev/null
 aws s3api get-object "${index[@]}" "$tmp/new" >/dev/null
 cmp -s build/index.html "$tmp/new" || fail 'The S3 homepage did not match the tested build.'
 echo 'Verified the new homepage in S3. CloudFront will refresh cached pages on expiry.'

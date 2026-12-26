@@ -115,6 +115,10 @@ mapfile -t log < calls
 [[ ${log[4]} == "s3api put-object --bucket example-site --key index.html "* ]]
 [[ ${log[5]} == "s3api get-object --bucket example-site --key index.html "* ]]
 
+[[ ${log[2]} == *"--cache-control public,max-age=31536000,immutable"* ]]
+for call in "${log[3]}" "${log[4]}"; do
+  [[ $call == *"--cache-control public,max-age=0,s-maxage=1,must-revalidate"* ]]
+done
 rm published
 : > calls
 GITHUB_EVENT_NAME=workflow_dispatch OPERATION='Publish once' AUTO_DEPLOY=false \

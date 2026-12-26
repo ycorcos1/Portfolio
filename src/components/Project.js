@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { projectTheme } from "../utils/projectTheme";
 import { featured } from "../assets/data/Showcase";
 
 function Preview({ project }) {
@@ -36,6 +37,9 @@ function Preview({ project }) {
       </div>
     );
   }
+  // Prefer the designed cover over a blank start screen.
+  if (project.cover && ["liveball", "dreamweaver-ai-mvp"].includes(project.slug))
+    return <img className="tile-photo" src={project.cover} loading="lazy" alt="" />;
   const image = project.media?.find((m) => m.type === "image" && !m.alt.includes("pass"));
   if (image) return <img className="tile-photo" src={image.src} loading="lazy" alt={image.alt} />;
   if (project.cover)
@@ -46,7 +50,12 @@ function Preview({ project }) {
 export default function Project({ project, search }) {
   const feature = featured.find((p) => p.slug === project.slug);
   return (
-    <Link to={"/projects/" + project.slug} state={{ search }} className="project-tile">
+    <Link
+      to={"/projects/" + project.slug}
+      state={{ search }}
+      className="project-tile themed-project"
+      style={projectTheme(project.slug)}
+    >
       <Preview project={project} />
       <div>
         <h2>

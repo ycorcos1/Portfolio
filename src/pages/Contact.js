@@ -1,14 +1,15 @@
 // src/pages/Contact.js
 import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { email } from "../utils/publication";
+import CopyButton from "../components/CopyButton";
 import emailjs from "@emailjs/browser";
 
 export default function Contact() {
-  const email = process.env.REACT_APP_CONTACT_EMAIL;
   const configured = Boolean(
     process.env.REACT_APP_EMAILJS_SERVICE_ID &&
     process.env.REACT_APP_EMAILJS_TEMPLATE_ID &&
-    process.env.REACT_APP_EMAILJS_PUBLIC_KEY
+    process.env.REACT_APP_EMAILJS_PUBLIC_KEY,
   );
   const formRef = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -45,7 +46,7 @@ export default function Contact() {
         process.env.REACT_APP_EMAILJS_SERVICE_ID,
         process.env.REACT_APP_EMAILJS_TEMPLATE_ID,
         form,
-        process.env.REACT_APP_EMAILJS_PUBLIC_KEY
+        process.env.REACT_APP_EMAILJS_PUBLIC_KEY,
       );
       form.reset();
       navigate("/contact/confirmation");
@@ -63,7 +64,19 @@ export default function Contact() {
         <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">Contact Me</h1>
         <p className="mt-3 text-text/80">Have a question about my work or a project in mind?</p>
 
+        <div className="contact-card">
+          <div>
+            <div className="eyebrow">Email</div>
+            <a className="email-address" href={"mailto:" + email}>
+              {email}
+            </a>
+          </div>
+          <CopyButton value={email} label="Copy email" />
+        </div>
         <div className="actions">
+          <a className="action primary" href={"mailto:" + email}>
+            Email me ↗
+          </a>
           <a
             className="action"
             href="https://linkedin.com/in/yahav-corcos"
@@ -72,11 +85,6 @@ export default function Contact() {
           >
             LinkedIn ↗
           </a>
-          {email && (
-            <a className="action" href={"mailto:" + email}>
-              Email me ↗
-            </a>
-          )}
         </div>
 
         {/* Status / errors */}
