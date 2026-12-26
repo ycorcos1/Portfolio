@@ -37,7 +37,7 @@ def discover(pages, account):
                     continue
                 match = re.fullmatch(
                     r"([a-z0-9][a-z0-9.-]{1,61}[a-z0-9])\.s3(?:-website)?"
-                    r"(?:[.-](?:dualstack\.)?([a-z]{2}-[a-z-]+-\d+))?\.amazonaws\.com",
+                    r"(?:[.-](?:dualstack\.)?([a-z]{2}(?:-[a-z]+)+-[1-9][0-9]*))?\.amazonaws\.com",
                     origin["DomainName"])
                 if not match:
                     continue
@@ -54,7 +54,7 @@ def discover(pages, account):
         # A global S3 hostname carries no location. Keep setup free of S3 API requests.
         print("The origin uses a global S3 address. Find the bucket's AWS Region in the S3 console.")
         region = input(f"Enter the region code for {site['bucket']} (for example us-east-2): ").strip()
-        require(re.fullmatch(r"[a-z]{2}-[a-z-]+-\d+", region), "Expected an AWS region code.")
+        require(re.fullmatch(r"[a-z]{2}(?:-[a-z]+)+-[1-9][0-9]*", region), "Expected an AWS region code.")
         site["region"] = region
     return site
 

@@ -39,9 +39,12 @@ class SetupTests(unittest.TestCase):
         with patch("builtins.input", return_value="us-west-2"):
             self.assertEqual(discover([page("example-site.s3.amazonaws.com", "")], ACCOUNT),
                              dict(SITE, region="us-west-2", path=""))
-        with patch("builtins.input", return_value=""):
-            with self.assertRaises(ValueError):
-                discover([page("example-site.s3.amazonaws.com")], ACCOUNT)
+        for value in ("", "us-east--1", "us--east-1", "us-east-01", "us-1"):
+            with self.subTest(region=value), patch("builtins.input", return_value=value):
+                with self.assertRaises(ValueError):
+                    discover([page("example-site.s3.amazonaws.com")], ACCOUNT)
+        with self.assertRaises(ValueError):
+            discover([page("example-site.s3.us-east--1.amazonaws.com")], ACCOUNT)
         for pages in [[page(alias="other.com")], [page("cdn.example.org")], [page(), page("other.s3.amazonaws.com")],
                       [page(path="/../site")], [page(path="/*")]]:
             with self.assertRaises(ValueError):

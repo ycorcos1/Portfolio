@@ -24,7 +24,7 @@ if [[ ${1:-} == --configure ]]; then
   SITE_DISTRIBUTION=$(jq -er .distribution <<< "$config")
   SITE_PATH=$(jq -er .path <<< "$config")
 fi
-[[ ${SITE_ACCOUNT:-} =~ ^[0-9]{12}$ && ${SITE_REGION:-} =~ ^[a-z]{2}-[a-z-]+-[0-9]+$ &&
+[[ ${SITE_ACCOUNT:-} =~ ^[0-9]{12}$ && ${SITE_REGION:-} =~ ^[a-z]{2}(-[a-z]+)+-[1-9][0-9]*$ &&
    ${SITE_BUCKET:-} =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ &&
    ${SITE_DISTRIBUTION:-} =~ ^[A-Z0-9]+$ && ${SITE_PATH+x} == x &&
    $SITE_PATH =~ ^(/[a-zA-Z0-9_.-]+)*$ && ! $SITE_PATH =~ /[.]{1,2}(/|$) ]] ||

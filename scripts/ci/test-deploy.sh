@@ -50,6 +50,7 @@ while IFS= read -r setting; do export "$setting"; done < "$GITHUB_ENV"
 [[ ! -s calls && $SITE_ACCOUNT == 123456789012 && $SITE_PATH == "" ]]
 grep -qx 'account=123456789012' "$GITHUB_OUTPUT"
 grep -qx 'region=us-east-1' "$GITHUB_OUTPUT"
+if PORTFOLIO_AWS=$(jq -c '.region="us-east--1"' <<< "$PORTFOLIO_AWS") bash "$script" --configure 2>/dev/null; then exit 1; fi
 if PORTFOLIO_AWS='' bash "$script" --configure 2>/dev/null; then exit 1; fi
 if PORTFOLIO_AWS=$(jq -c '.path="/.."' <<< "$PORTFOLIO_AWS") bash "$script" --configure 2>/dev/null; then exit 1; fi
 
@@ -74,6 +75,7 @@ blocked GITHUB_EVENT_NAME=pull_request
 blocked GITHUB_REF=refs/heads/feature
 blocked GITHUB_REPOSITORY=other/Portfolio
 blocked SITE_ACCOUNT=
+blocked SITE_REGION=us-east--1
 blocked SITE_DISTRIBUTION=
 blocked SITE_BUCKET=another-site
 blocked ALIAS=other.example.org
