@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ExperienceList } from "../assets/data/ExperienceList";
 import { featured } from "../assets/data/Showcase";
+import { email, resumePDF } from "../utils/publication";
 import { skills } from "../assets/data/Skills";
 
 export default function Resume() {
@@ -10,12 +11,20 @@ export default function Resume() {
     <article className="wrap page resume">
       <div className="section-row">
         <h1>Yahav Corcos</h1>
-        <button className="action primary" type="button" onClick={() => window.print()}>
-          Print / Save PDF
-        </button>
+        <div className="resume-actions">
+          {resumePDF && (
+            <a className="action primary" href={resumePDF} download>
+              Download PDF ↓
+            </a>
+          )}
+          <button className="action" type="button" onClick={() => window.print()}>
+            Print / Save PDF
+          </button>
+        </div>
       </div>
       <p>AI Engineer &amp; Full-Stack Developer · New York City</p>
       <div className="socials">
+        <a href={"mailto:" + email}>{email}</a>
         <a href="https://www.yahavcorcos.com">yahavcorcos.com</a>
         <a href="https://github.com/ycorcos1">github.com/ycorcos1</a>
         <a href="https://linkedin.com/in/yahav-corcos">linkedin.com/in/yahav-corcos</a>
@@ -23,11 +32,13 @@ export default function Resume() {
       <h2>Selected experience</h2>
       {roles.map((role) => (
         <section key={role.slug || [role.company, role.title, role.dates].join("|")}>
-          <h3>
-            {role.title}
-            {role.company && " · " + role.company}
-          </h3>
-          <p className="dates">{role.dates}</p>
+          <div className="job-line">
+            <h3>
+              {role.title}
+              {role.company && " · " + role.company}
+            </h3>
+            <p className="dates">{role.dates}</p>
+          </div>
           {role.highlights[0] && <p>{role.highlights[0]}</p>}
         </section>
       ))}

@@ -4,6 +4,8 @@ import { toggleRetro } from "../utils/theme";
 import profileImg from "../assets/images/etc/YahavCorcos_CoverPhoto.jpg";
 import { HomepageAbstract } from "../assets/data/HomepageAbstract";
 import { ExperienceList } from "../assets/data/ExperienceList";
+import RoleCard from "../components/RoleCard";
+import { resumePDF } from "../utils/publication";
 import Questions from "../components/Questions";
 import Showcase from "../components/Showcase";
 import SkillsBand from "../components/SkillsBand";
@@ -60,7 +62,13 @@ export default function Home() {
               </Link>
             </div>
             <div className="socials">
-              <Link to="/resume">Résumé →</Link>
+              {resumePDF ? (
+                <a href={resumePDF} download>
+                  Résumé ↓
+                </a>
+              ) : (
+                <Link to="/resume">Résumé →</Link>
+              )}
               <a href="https://github.com/ycorcos1" target="_blank" rel="noreferrer">
                 GitHub ↗
               </a>
@@ -78,16 +86,15 @@ export default function Home() {
           <h2>Experience</h2>
           <Link to="/experience">Full timeline ↗</Link>
         </div>
-        {ExperienceList.slice(0, 3).map((role) => (
-          <Link
-            key={role.slug || [role.company, role.title, role.dates].join("|")}
-            to={role.expanded ? "/experience/" + role.slug : "/experience"}
-          >
-            <strong>{role.company || role.title}</strong>
-            <span>{role.company ? role.title : role.location}</span>
-            <span>{role.dates}</span>
-          </Link>
-        ))}
+        <ul className="career">
+          {ExperienceList.slice(0, 3).map((role) => (
+            <RoleCard
+              key={role.slug || [role.company, role.title, role.dates].join("|")}
+              role={role}
+              compact
+            />
+          ))}
+        </ul>
       </section>
       <SkillsBand />
       <Questions />

@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { projectTheme } from "../utils/projectTheme";
 import { featured } from "../assets/data/Showcase";
 
 function Patch() {
@@ -30,7 +31,7 @@ function Patch() {
           {"}"}
         </div>
       </div>
-      <p>A name made of spaces leaves the label blank. Use “Guest” as a fallback.</p>
+      <p>Use “Guest” when the name is blank.</p>
       <div className="demo-foot">
         <output aria-live="polite">label(" &nbsp; ") → {JSON.stringify(result)}</output>
         <button type="button" onClick={() => setApplied(!applied)}>
@@ -109,22 +110,102 @@ export function Demo({ slug }) {
   ) : null;
 }
 
+const symbols = {
+  Monaco: "M8 5l-6 7 6 7m8-14 6 7-6 7M14 3l-4 18",
+  Lambda: "M5 3h5l8 18h4M3 21l9-13",
+  Bedrock: "M12 2l10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5",
+  S3: "M3 6c0-5 18-5 18 0S3 11 3 6v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0",
+  "Y.js": "M4 2h11l5 5v15H4zM14 2v6h6M8 12h8M8 16h6",
+  Intake: "M3 4h7l2 3h9v13H3zM12 10v7m-3-3 3 3 3-3",
+  Analysis: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6",
+  Review: "M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6",
+};
+
 export function Architecture({ project }) {
   const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [preference] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)"));
+  const [reduced, setReduced] = useState(preference.matches);
+  const last = project.flow.length - 1;
+
+  useEffect(() => {
+    const update = () => {
+      setReduced(preference.matches);
+      if (preference.matches) setPlaying(false);
+    };
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, [preference]);
+
+  useEffect(() => {
+    if (!playing || reduced) return;
+    const timer = setTimeout(() => {
+      setStep(step + 1);
+      if (step + 1 === last) setPlaying(false);
+    }, 3200);
+    return () => clearTimeout(timer);
+  }, [playing, step, last, reduced]);
+
+  function toggle() {
+    if (!playing && step === last) setStep(0);
+    setPlaying(!playing);
+  }
+
   return (
     <section className="flow">
-      <h2>How it works</h2>
-      <div>
+      <div className="flow-header">
+        <h2>How it works</h2>
+        {reduced ? (
+          <button type="button" onClick={() => setStep(step === last ? 0 : step + 1)}>
+            {step === last ? "Start over" : "Next step"}
+          </button>
+        ) : (
+          <button type="button" onClick={toggle}>
+            <span aria-hidden="true">{playing ? "Ⅱ " : "▷ "}</span>
+            {playing ? "Pause" : step === last ? "Replay" : "Play flow"}
+          </button>
+        )}
+      </div>
+      <div className="flow-path" role="group" aria-label="Data flow">
         {project.flow.map(([name], index) => (
           <React.Fragment key={name}>
-            {index > 0 && <span aria-hidden="true">→</span>}
-            <button type="button" aria-pressed={index === step} onClick={() => setStep(index)}>
+            {index > 0 && (
+              <span
+                aria-hidden="true"
+                className={playing && index === step + 1 ? "travel" : index <= step ? "passed" : ""}
+              />
+            )}
+            <button
+              type="button"
+              aria-pressed={index === step}
+              onClick={() => {
+                setPlaying(false);
+                setStep(index);
+              }}
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d={symbols[name]} />
+              </svg>
               {name}
             </button>
           </React.Fragment>
         ))}
       </div>
-      <p aria-live="polite">{project.flow[step][1]}</p>
+      <p aria-live="polite" aria-atomic="true">
+        <span className="sr-only">{project.flow[step][0]} </span>
+        {project.flow[step][1]}
+      </p>
     </section>
   );
 }
@@ -144,6 +225,8 @@ export default function Showcase() {
           <button
             type="button"
             key={p.slug}
+            className="themed-project"
+            style={projectTheme(p.slug)}
             aria-pressed={p === project}
             onClick={() => setProject(p)}
           >
@@ -151,7 +234,10 @@ export default function Showcase() {
           </button>
         ))}
       </div>
-      <article className={"showcase " + project.slug}>
+      <article
+        className={"showcase themed-project " + project.slug}
+        style={projectTheme(project.slug)}
+      >
         <div className="story" aria-live="polite">
           <div className="eyebrow">{project.area}</div>
           <h3>{project.title}</h3>

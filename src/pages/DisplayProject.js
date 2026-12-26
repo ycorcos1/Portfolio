@@ -1,6 +1,9 @@
 // // src/pages/DisplayProject.js
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useLocation, Link, Navigate } from "react-router-dom";
+import CopyButton from "../components/CopyButton";
+import { publications } from "../utils/publication";
+import { projectTheme } from "../utils/projectTheme";
 import { featured } from "../assets/data/Showcase";
 import { Architecture, Demo } from "../components/Showcase";
 import { ProjectList } from "../assets/data/ProjectList";
@@ -23,7 +26,7 @@ function Tabs({ value, onChange }) {
   return (
     <div className="relative inline-flex rounded-xl border border-white/10 bg-white/[0.04] p-1">
       <motion.span
-        className="absolute top-1 bottom-1 rounded-lg bg-white text-black"
+        className="active-tab absolute top-1 bottom-1 rounded-lg"
         initial={false}
         animate={{ x: activeIndex * 112, width: 112 }}
         transition={{ type: "spring", stiffness: 420, damping: 35 }}
@@ -36,7 +39,7 @@ function Tabs({ value, onChange }) {
             aria-pressed={active}
             onClick={() => onChange(t.key)}
             className={`relative z-[1] inline-flex items-center justify-center w-[112px] px-3 py-2 rounded-lg text-sm transition ${
-              active ? "text-black" : "text-text/80 hover:text-white"
+              active ? "active-tab-label" : "text-text/80 hover:text-white"
             }`}
           >
             {t.label}
@@ -203,8 +206,8 @@ export default function DisplayProject() {
   const visible = sub === "images" ? images : sub === "videos" ? videos : media;
 
   return (
-    <div className="pb-24">
-      <section className="mx-auto max-w-5xl px-4 pt-16 md:pt-24">
+    <div className="pb-24 case-study themed-project" style={projectTheme(slug)}>
+      <section className="mx-auto max-w-5xl px-4 pt-10 md:pt-16">
         <Link
           to={{ pathname: "/projects", search: state?.search || "" }}
           className="text-sm text-text/80 hover:text-white"
@@ -212,9 +215,18 @@ export default function DisplayProject() {
           ← Back to Projects
         </Link>
 
-        <h1 className="mt-3 font-display text-3xl md:text-4xl font-bold tracking-tight">
-          {project.name}
-        </h1>
+        <div className="case-title">
+          <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
+            {project.name}
+          </h1>
+          <CopyButton
+            label="Copy share link"
+            value={
+              window.location.origin +
+              (publications ? publications + "/" + slug + ".html" : "/projects/" + slug)
+            }
+          />
+        </div>
 
         {example && (
           <div className={"project-lab " + slug}>
@@ -228,7 +240,7 @@ export default function DisplayProject() {
 
         {/* Problem / Solution / Impact */}
         {summary && (
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <div className="project-summary mt-4 grid gap-3 md:grid-cols-3">
             {summary.problem && (
               <div className="rounded-xl2 border border-white/10 bg-white/[0.03] p-4">
                 <div className="text-xs uppercase text-text/60 mb-1">Problem</div>
@@ -402,7 +414,7 @@ export default function DisplayProject() {
                       </div>
                     )}
                   </button>
-                )
+                ),
               )}
             </div>
           </div>

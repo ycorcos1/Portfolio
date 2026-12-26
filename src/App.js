@@ -23,7 +23,7 @@ const Confirmation = lazy(() => import("./pages/Confirmation"));
 const Error = lazy(() => import("./pages/Error"));
 
 function App() {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   useEffect(() => {
     // Some browsers return a Promise. React effects must not return it as cleanup.
     window.scrollTo({ top: 0 });
@@ -55,6 +55,10 @@ function App() {
             <Suspense fallback={<LoadingPage />}>
               <Routes>
                 <Route path="/" element={<Home />} />
+                <Route
+                  path="/index.html"
+                  element={<Navigate to={{ pathname: "/", search, hash }} replace />}
+                />
                 <Route path="/home" element={<Navigate to="/" replace />} />
                 <Route path="/resume" element={<Resume />} />
                 <Route path="/about" element={<About />} />
