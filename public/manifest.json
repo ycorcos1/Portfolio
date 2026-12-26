@@ -3,17 +3,17 @@
   "name": "Yahav Corcos | Portfolio",
   "icons": [
     {
-      "src": "favicon.ico",
+      "src": "static/yc-c4dbd453-favicon.ico",
       "sizes": "64x64 48x48 32x32 24x24 16x16",
       "type": "image/x-icon"
     },
     {
-      "src": "android-chrome-192x192.png",
+      "src": "static/yc-3b67bab6-android-chrome-192x192.png",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "android-chrome-512x512.png",
+      "src": "static/yc-3b915830-android-chrome-512x512.png",
       "type": "image/png",
       "sizes": "512x512"
     }
