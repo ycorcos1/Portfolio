@@ -1,6 +1,14 @@
 name: Portfolio
 
 on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: AWS operation on master
+        type: choice
+        options: ['Check AWS', 'Publish once']
+        default: 'Check AWS'
+        required: true
   pull_request:
     branches: [master]
   push:
@@ -35,11 +43,11 @@ jobs:
         env:
           CI: "true"
           GENERATE_SOURCEMAP: "false"
-          REACT_APP_CONTACT_EMAIL: ${{ github.event_name == 'push' && vars.REACT_APP_CONTACT_EMAIL || '' }}
-          REACT_APP_CURRENT_EMPLOYER: ${{ github.event_name == 'push' && vars.REACT_APP_CURRENT_EMPLOYER || '' }}
-          REACT_APP_EMAILJS_SERVICE_ID: ${{ github.event_name == 'push' && vars.REACT_APP_EMAILJS_SERVICE_ID || '' }}
-          REACT_APP_EMAILJS_TEMPLATE_ID: ${{ github.event_name == 'push' && vars.REACT_APP_EMAILJS_TEMPLATE_ID || '' }}
-          REACT_APP_EMAILJS_PUBLIC_KEY: ${{ github.event_name == 'push' && vars.REACT_APP_EMAILJS_PUBLIC_KEY || '' }}
+          REACT_APP_CONTACT_EMAIL: ${{ github.event_name != 'pull_request' && vars.REACT_APP_CONTACT_EMAIL || '' }}
+          REACT_APP_CURRENT_EMPLOYER: ${{ github.event_name != 'pull_request' && vars.REACT_APP_CURRENT_EMPLOYER || '' }}
+          REACT_APP_EMAILJS_SERVICE_ID: ${{ github.event_name != 'pull_request' && vars.REACT_APP_EMAILJS_SERVICE_ID || '' }}
+          REACT_APP_EMAILJS_TEMPLATE_ID: ${{ github.event_name != 'pull_request' && vars.REACT_APP_EMAILJS_TEMPLATE_ID || '' }}
+          REACT_APP_EMAILJS_PUBLIC_KEY: ${{ github.event_name != 'pull_request' && vars.REACT_APP_EMAILJS_PUBLIC_KEY || '' }}
         run: npm run build
       - name: Check navigation, demos and project links in Chrome
         run: |
@@ -47,10 +55,13 @@ jobs:
           CHROMIUM_PATH="$(command -v google-chrome)" node scripts/check-navigation.cjs
       - name: Test release safeguards with a fake AWS CLI
         run: bash scripts/ci/test-deploy.sh
+      - name: Test the IAM setup with simulated AWS responses
+        run: python3 scripts/ci/test_setup_aws.py
       - name: Pass the verified site to the release job
         if: >-
-          github.event_name == 'push' && github.ref == 'refs/heads/master' &&
-          github.repository == 'ycorcos1/Portfolio' && vars.AWS_DEPLOY_ENABLED == 'true'
+          github.ref == 'refs/heads/master' && github.repository == 'ycorcos1/Portfolio' &&
+          ((github.event_name == 'push' && vars.PORTFOLIO_AUTO_DEPLOY == 'true') ||
+           (github.event_name == 'workflow_dispatch' && inputs.operation == 'Publish once'))
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: site-${{ github.sha }}
@@ -63,41 +74,50 @@ jobs:
   deploy:
     needs: verify
     if: >-
-      github.event.repository.private == false && github.event_name == 'push' &&
-      github.ref == 'refs/heads/master' && github.repository == 'ycorcos1/Portfolio' &&
-      vars.AWS_DEPLOY_ENABLED == 'true'
+      github.event.repository.private == false && github.repository == 'ycorcos1/Portfolio' &&
+      github.ref == 'refs/heads/master' &&
+      ((github.event_name == 'push' && vars.PORTFOLIO_AUTO_DEPLOY == 'true') ||
+       (github.event_name == 'workflow_dispatch' && (inputs.operation == 'Check AWS' || inputs.operation == 'Publish once')))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
     env:
-      AWS_DEPLOY_ENABLED: ${{ vars.AWS_DEPLOY_ENABLED }}
-      AWS_REGION: ${{ vars.AWS_REGION }}
-      AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
-      S3_BUCKET: ${{ vars.S3_BUCKET }}
-      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+      OPERATION: ${{ inputs.operation }}
+      AUTO_DEPLOY: ${{ vars.PORTFOLIO_AUTO_DEPLOY }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
           sparse-checkout: scripts
-      - name: Check release configuration and reject outdated runs
+      - name: Validate the target and reject outdated runs
         env:
           GH_TOKEN: ${{ github.token }}
+          PORTFOLIO_AWS: ${{ secrets.PORTFOLIO_AWS }}
         run: |
-          bash scripts/ci/deploy.sh --check
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" = "$GITHUB_SHA"
+          bash scripts/ci/deploy.sh --configure
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        if: github.event_name == 'push' || inputs.operation == 'Publish once'
         with:
           name: site-${{ github.sha }}
           path: build/
       - name: Request temporary AWS credentials
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
         with:
-          aws-region: ${{ vars.AWS_REGION }}
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.SITE_REGION }}
+          role-to-assume: arn:aws:iam::${{ env.SITE_ACCOUNT }}:role/YahavPortfolioPublisher
+          allowed-account-ids: ${{ env.SITE_ACCOUNT }}
+          mask-aws-account-id: true
           role-session-name: portfolio-${{ github.run_id }}
           role-duration-seconds: 900
-      - name: Publish to the portfolio origin
+          # The check session has no S3 permissions even if the role can publish.
+          inline-session-policy: >-
+            ${{ inputs.operation == 'Check AWS' && '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"cloudfront:GetDistribution","Resource":"*"}]}' || '' }}
+      - name: Check AWS without accessing S3
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'Check AWS'
+        run: bash scripts/ci/deploy.sh --check
+      - name: Publish the tested build to S3
+        if: github.event_name == 'push' || inputs.operation == 'Publish once'
         run: bash scripts/ci/deploy.sh --publish

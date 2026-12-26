@@ -1,84 +1,49 @@
 # Publishing yahavcorcos.com
 
-**Publishing starts disabled.** Merging the workflow alone only runs checks. Keep `AWS_DEPLOY_ENABLED` unset unless the AWS account owner has verified costs and authorized ongoing uploads. The workflow creates no buckets, distributions, DNS records or IAM roles.
+**Merging this setup does not enable publishing.** The workflow has three ways to run. Use the [Portfolio workflow](https://github.com/ycorcos1/Portfolio/actions/workflows/portfolio.yml) on `master`.
 
-## What runs
-
-| Event | Checks | AWS access |
-| --- | --- | --- |
-| Pull request targeting `master` | Build, browser tests and simulated release | None |
-| Merge or direct push to `master` | Same checks, with public site settings | Only if enabled and checks pass |
-| Other branch push or private repository | None | None |
-
-The workflow uses [standard GitHub-hosted runners](https://docs.github.com/en/billing/concepts/product-billing/github-actions). It disables dependency caching. Only an enabled release stores a build artifact, with one-day retention. Check storage allowances, [S3 storage and request prices](https://aws.amazon.com/s3/pricing/) and [CloudFront invalidation pricing](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html). Each release requests one wildcard invalidation. Old assets remain in S3 and can accumulate charges. This workflow cannot guarantee a zero AWS bill.
-
-## One-time setup for an authorized release
-
-1. Identify the existing distribution for `yahavcorcos.com` or `www.yahavcorcos.com` and its default origin. The script expects a dedicated S3 bucket, at its root, using a standard S3 or S3 website hostname. Confirm that the existing distribution serves `index.html` on React routes. A custom domain on the origin, an origin group or a path prefix requires reviewing the script first.
-2. Review who can push to `master` and change workflows. Require reviewed PRs for `master` if only merges should publish. A direct push can also release.
-3. Configure [GitHub OIDC for AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) with issuer `https://token.actions.githubusercontent.com` and audience `sts.amazonaws.com`. Use a dedicated role with the policies below. Replace the placeholders with the existing resources. Confirm the exact subject for this repository if it uses immutable owner and repository IDs or custom claims. Keep the subject restricted to this repository's `master` branch.
-4. Supply the following **repository variables** under Settings → Secrets and variables → Actions → Variables. Never store AWS access keys in the project.
-
-| Variable | Value |
+| Trigger | Result |
 | --- | --- |
-| `AWS_ROLE_ARN` | ARN of the dedicated OIDC role |
-| `AWS_REGION` | Region of the S3 bucket |
-| `S3_BUCKET` | Bare bucket name, without a protocol or path |
-| `CLOUDFRONT_DISTRIBUTION_ID` | ID of the distribution, not its hostname |
-| `AWS_DEPLOY_ENABLED` | Leave unset for checks only. Set to `true` last, only after authorization. |
+| Pull request into master or ordinary push to master | Build, Chrome tests and simulated AWS checks. No AWS credentials. |
+| Run workflow → Check AWS | Run the tests, sign in with GitHub OIDC and check the active CloudFront origin. The session has no S3 access. |
+| Run workflow → Publish once | After the tests pass, publish the tested build to S3. No change to automatic publishing. |
+| Push or merge into master with `PORTFOLIO_AUTO_DEPLOY=true` | After the tests pass, publish the tested build to S3. |
 
-Before enabling, copy any existing **public** build settings that should be retained into repository variables. The contact form needs all three of `REACT_APP_EMAILJS_SERVICE_ID`, `REACT_APP_EMAILJS_TEMPLATE_ID` and `REACT_APP_EMAILJS_PUBLIC_KEY`. Otherwise it falls back to LinkedIn and the optional `REACT_APP_CONTACT_EMAIL`. The current employer uses `REACT_APP_CURRENT_EMPLOYER`. These values are visible in the published JavaScript.
+These jobs run only while the repository is public. A CloudFront cache refresh is never requested. The previous homepage may stay visible until [cached content expires](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html). Review [S3 request and storage charges](https://aws.amazon.com/s3/pricing/) before publishing. Old files remain in S3. Only publishing runs store a GitHub build artifact, with one-day retention.
 
-### Role trust policy
+## Connect AWS once
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Principal": {
-      "Federated": "arn:aws:iam::ACCOUNT_ID:oidc-provider/token.actions.githubusercontent.com"
-    },
-    "Action": "sts:AssumeRoleWithWebIdentity",
-    "Condition": {
-      "StringEquals": {
-        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-        "token.actions.githubusercontent.com:sub": "repo:ycorcos1/Portfolio:ref:refs/heads/master"
-      }
-    }
-  }]
-}
+1. In the AWS account that owns the site, open [CloudShell](https://console.aws.amazon.com/cloudshell/home). Use an identity authorized to list CloudFront distributions, inspect IAM roles and OIDC providers and create a scoped role, inline policy and GitHub provider if needed. Review [the setup script](scripts/ci/setup_aws.py) before running it.
+2. In CloudShell, download the script from a reviewed commit. This example selects the current master commit. Confirm the printed revision matches the one you reviewed before executing the downloaded file.
+
+```bash
+rev=$(git ls-remote https://github.com/ycorcos1/Portfolio.git refs/heads/master | cut -f1)
+echo "$rev"
+setup_file=$(mktemp)
+curl -fsSL "https://raw.githubusercontent.com/ycorcos1/Portfolio/$rev/scripts/ci/setup_aws.py" -o "$setup_file" && python3 "$setup_file"
 ```
 
-### Role permissions for this site
+3. Check the detected bucket and path. Type `SETUP` only when they match the existing site. The script queries CloudFront and IAM. It never writes to S3, changes CloudFront, or creates access keys. It stops if the default origin is ambiguous, uses a custom hostname, or an existing role or provider conflicts.
+4. Copy just the printed line of JSON into a [new repository Actions secret](https://github.com/ycorcos1/Portfolio/settings/secrets/actions/new) called `PORTFOLIO_AWS`. This contains resource identifiers only. Keep it out of public issues, logs and commits.
+5. Choose **Run workflow → master → Check AWS → Run workflow**. Wait for the green check. This tests OIDC and the configured origin. S3 access is first exercised during a release.
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": "s3:ListBucket",
-      "Resource": "arn:aws:s3:::BUCKET_NAME"
-    },
-    {
-      "Effect": "Allow",
-      "Action": ["s3:PutObject", "s3:AbortMultipartUpload"],
-      "Resource": "arn:aws:s3:::BUCKET_NAME/*"
-    },
-    {
-      "Effect": "Allow",
-      "Action": ["cloudfront:GetDistribution", "cloudfront:CreateInvalidation"],
-      "Resource": "arn:aws:cloudfront::ACCOUNT_ID:distribution/DISTRIBUTION_ID"
-    }
-  ]
-}
-```
+### What the role can do
 
-## Release and recovery
+[GitHub OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) provides short-lived credentials. The trust policy restricts `YahavPortfolioPublisher` to this repository and owner by ID, the `master` ref and the workflow name `Portfolio`. It accepts both GitHub subject formats for this specific owner, repository and branch. The provider is shared infrastructure and is reused if present.
 
-The next push to `master` after activation runs the checks. The release job rejects a stale commit, downloads the tested build, requests temporary credentials and checks the distribution alias and default origin. It uploads hash-named assets first, then public files, then `index.html`. Finally it requests a cache refresh for all paths, including React routes. CloudFront propagation is asynchronous.
+The role can read one distribution, read the current index, list the site's static prefix and write static assets and specific public files within the origin path. It can cancel incomplete multipart uploads. It has no delete, invalidation, DNS or IAM administration permissions. Review who may push to master and change workflows. Require reviewed pull requests if only merges should deploy. A direct push also counts when automation is enabled.
 
-To stop future releases, unset `AWS_DEPLOY_ENABLED`. This does not interrupt an upload already in progress. An upload failure before the HTML step leaves the previous entry page in place. A failure after the HTML upload can leave different cached versions visible. Review the failed step and, if publishing remains authorized, rerun the latest workflow after fixing the issue or merge a revert through the same checks. Releasing again also uses AWS requests.
+## First publication
 
-To test without AWS, run `bash scripts/ci/test-deploy.sh` with Bash 4+ and jq. The tests use a temporary fake CLI and fixture files.
+Check the public build values in [Actions variables](https://github.com/ycorcos1/Portfolio/settings/variables/actions). Only set values intended for visitors. The contact form needs `REACT_APP_EMAILJS_SERVICE_ID`, `REACT_APP_EMAILJS_TEMPLATE_ID` and `REACT_APP_EMAILJS_PUBLIC_KEY`. Without all three, visitors get LinkedIn and the optional `REACT_APP_CONTACT_EMAIL`. The employer label uses `REACT_APP_CURRENT_EMPLOYER`.
+
+To publish, select **Publish once** on the same workflow. The job rejects stale commits and verifies the distribution again. It uploads the tested static assets first, followed by public files, and replaces `index.html` last only if its original ETag still matches. It reads the new index back and compares it to the tested build. The old bundles stay available to cached pages.
+
+Only after a successful first publication, if recurring S3 writes are authorized, add the repository **variable** `PORTFOLIO_AUTO_DEPLOY` with value `true`. Leave it unset for manual releases only. The earlier `AWS_DEPLOY_ENABLED` variable is ignored.
+
+## Recovery and removal
+
+- To stop automatic releases, remove `PORTFOLIO_AUTO_DEPLOY`. This does not interrupt a running release. Removing the secret also prevents new manual runs from loading the target.
+- If an upload failed before the HTML switch, the previous homepage remains. On a conditional write failure, check for another deployment. To roll back an already published build, revert the change on master and publish that tested revision. New uploads use S3 requests.
+- To revoke AWS access, remove the `PublishPortfolio` inline policy from the dedicated role and remove the role. Leave the shared GitHub provider in place if other workflows use it.
+- Test locally with `python3 -B scripts/ci/test_setup_aws.py` and `bash scripts/ci/test-deploy.sh`. Both use simulated services.
