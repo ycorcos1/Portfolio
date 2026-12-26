@@ -47,9 +47,16 @@ def discover(pages, account):
                 require(dist["ARN"] == f"arn:aws:cloudfront::{account}:distribution/{dist['Id']}",
                         "Unexpected distribution owner.")
                 found.append(dict(account=account, distribution=dist["Id"], bucket=match[1],
-                                  region=match[2] or "us-east-1", path=path))
+                                  region=match[2], path=path))
     require(len(found) == 1, "Expected one active S3 origin for yahavcorcos.com. Check the AWS account and aliases.")
-    return found[0]
+    site = found[0]
+    if not site["region"]:
+        # A global S3 hostname carries no location. Keep setup free of S3 API requests.
+        print("The origin uses a global S3 address. Find the bucket's AWS Region in the S3 console.")
+        region = input(f"Enter the region code for {site['bucket']} (for example us-east-2): ").strip()
+        require(re.fullmatch(r"[a-z]{2}-[a-z-]+-\d+", region), "Expected an AWS region code.")
+        site["region"] = region
+    return site
 
 
 def policies(site):
@@ -139,6 +146,7 @@ def main():
     pages = boto3.client("cloudfront").get_paginator("list_distributions").paginate()
     site = discover(pages, account)
     print(f"Existing target: s3://{site['bucket']}{site['path']}/ via {site['distribution']}")
+    print("S3 region:", site["region"])
     if setup(boto3.client("iam"), site):
         print("Save this one line as repository Actions secret PORTFOLIO_AWS:")
         print(json.dumps(site, separators=(",", ":")))

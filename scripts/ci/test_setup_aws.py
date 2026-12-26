@@ -36,7 +36,12 @@ class SetupTests(unittest.TestCase):
 
     def test_only_one_matching_default_origin(self):
         self.assertEqual(discover([page(alias="unrelated.example"), page()], ACCOUNT), SITE)
-        self.assertEqual(discover([page("example-site.s3.amazonaws.com", "")], ACCOUNT)["path"], "")
+        with patch("builtins.input", return_value="us-west-2"):
+            self.assertEqual(discover([page("example-site.s3.amazonaws.com", "")], ACCOUNT),
+                             dict(SITE, region="us-west-2", path=""))
+        with patch("builtins.input", return_value=""):
+            with self.assertRaises(ValueError):
+                discover([page("example-site.s3.amazonaws.com")], ACCOUNT)
         for pages in [[page(alias="other.com")], [page("cdn.example.org")], [page(), page("other.s3.amazonaws.com")],
                       [page(path="/../site")], [page(path="/*")]]:
             with self.assertRaises(ValueError):

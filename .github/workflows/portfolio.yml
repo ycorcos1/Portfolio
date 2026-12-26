@@ -92,6 +92,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: scripts
       - name: Validate the target and reject outdated runs
+        id: site
         env:
           GH_TOKEN: ${{ github.token }}
           PORTFOLIO_AWS: ${{ secrets.PORTFOLIO_AWS }}
@@ -106,9 +107,9 @@ jobs:
       - name: Request temporary AWS credentials
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
         with:
-          aws-region: ${{ env.SITE_REGION }}
-          role-to-assume: arn:aws:iam::${{ env.SITE_ACCOUNT }}:role/YahavPortfolioPublisher
-          allowed-account-ids: ${{ env.SITE_ACCOUNT }}
+          aws-region: ${{ steps.site.outputs.region }}
+          role-to-assume: arn:aws:iam::${{ steps.site.outputs.account }}:role/YahavPortfolioPublisher
+          allowed-account-ids: ${{ steps.site.outputs.account }}
           mask-aws-account-id: true
           role-session-name: portfolio-${{ github.run_id }}
           role-duration-seconds: 900

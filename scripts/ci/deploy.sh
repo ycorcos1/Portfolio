@@ -34,6 +34,7 @@ if [[ ${1:-} == --configure ]]; then
     if [[ -n ${!key} ]]; then printf '::add-mask::%s\n' "${!key}"; fi
     printf '%s=%s\n' "$key" "${!key}" >> "$GITHUB_ENV"
   done
+  printf 'account=%s\nregion=%s\n' "$SITE_ACCOUNT" "$SITE_REGION" >> "$GITHUB_OUTPUT"
   exit 0
 fi
 [[ ${1:-} == "$mode" ]] || fail 'Operation does not match the workflow request.'
@@ -59,10 +60,16 @@ fi
 [[ -s build/index.html && -s build/asset-manifest.json && -d build/static/js ]] ||
   fail 'Incomplete build.'
 [[ -z $(find build -type l -print -quit) ]] || fail 'Unexpected symlink in build.'
-jq -e '.entrypoints | length > 0' build/asset-manifest.json >/dev/null || fail 'Missing entrypoints.'
+assets=$(jq -er '
+  select((.files | type == "object" and length > 0) and
+         (.entrypoints | type == "array" and length > 0)) |
+  [.entrypoints[], .files[]] |
+  select(all(.[]; type == "string" and length > 0 and
+    (test("[[:cntrl:]]|(^|/)[.]{1,2}(/|$)") | not))) | .[]
+' build/asset-manifest.json) || fail 'Invalid or empty build manifest.'
 while IFS= read -r entry; do
-  [[ -s build/${entry#/} ]] || fail 'Missing build asset.'
-done < <(jq -r '.entrypoints[], .files[]' build/asset-manifest.json)
+  [[ -f build/${entry#/} && -s build/${entry#/} ]] || fail 'Missing build asset.'
+done <<< "$assets"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

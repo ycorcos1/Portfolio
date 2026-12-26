@@ -14,7 +14,7 @@ case "$1 $2" in
   'cloudfront get-distribution')
     cat <<JSON
 {
-  "Enabled": true,
+  "Enabled": ${ENABLED:-true},
   "Aliases": {"Items": ["${ALIAS:-www.yahavcorcos.com}"]},
   "DefaultCacheBehavior": {"TargetOriginId": "site"},
   "Origins": {"Items": [{
@@ -43,11 +43,13 @@ chmod +x aws
 export PATH="$tmp:$PATH"
 [[ $(command -v aws) == "$tmp/aws" ]]
 export GITHUB_REPOSITORY=ycorcos1/Portfolio GITHUB_REF=refs/heads/master GITHUB_EVENT_NAME=push
-export GITHUB_ENV="$tmp/environment" AUTO_DEPLOY=true OPERATION=""
+export GITHUB_OUTPUT="$tmp/outputs" GITHUB_ENV="$tmp/environment" AUTO_DEPLOY=true OPERATION=""
 export PORTFOLIO_AWS='{"account":"123456789012","region":"us-east-1","bucket":"example-site","distribution":"EEXAMPLE","path":""}'
 bash "$script" --configure >/dev/null
 while IFS= read -r setting; do export "$setting"; done < "$GITHUB_ENV"
 [[ ! -s calls && $SITE_ACCOUNT == 123456789012 && $SITE_PATH == "" ]]
+grep -qx 'account=123456789012' "$GITHUB_OUTPUT"
+grep -qx 'region=us-east-1' "$GITHUB_OUTPUT"
 if PORTFOLIO_AWS='' bash "$script" --configure 2>/dev/null; then exit 1; fi
 if PORTFOLIO_AWS=$(jq -c '.path="/.."' <<< "$PORTFOLIO_AWS") bash "$script" --configure 2>/dev/null; then exit 1; fi
 
@@ -75,6 +77,13 @@ blocked SITE_ACCOUNT=
 blocked SITE_DISTRIBUTION=
 blocked SITE_BUCKET=another-site
 blocked ALIAS=other.example.org
+blocked ENABLED=false
+cp build/asset-manifest.json valid.json
+for bad in '{"entrypoints":["static/js/main.hash.js"]}' '{"files":false,"entrypoints":["a"]}' '{"files":{},"entrypoints":["a"]}' '{'; do
+  echo "$bad" > build/asset-manifest.json
+  blocked
+done
+cp valid.json build/asset-manifest.json
 blocked PREFIX=/other
 blocked GITHUB_EVENT_NAME=workflow_dispatch OPERATION='Check AWS'
 
@@ -82,6 +91,11 @@ blocked GITHUB_EVENT_NAME=workflow_dispatch OPERATION='Check AWS'
 GITHUB_EVENT_NAME=workflow_dispatch OPERATION='Check AWS' AUTO_DEPLOY=false bash "$script" --check
 [[ $(wc -l < calls) == 1 ]]
 grep -q '^cloudfront get-distribution ' calls
+
+: > calls
+if PAGE='Some other static/ site' bash "$script" --publish 2> error.log; then exit 1; fi
+[[ $(wc -l < calls) == 2 && ! -e published ]]
+grep -q '^s3api get-object ' calls
 
 : > calls
 if FAIL_SYNC=yes bash "$script" --publish; then exit 1; fi
