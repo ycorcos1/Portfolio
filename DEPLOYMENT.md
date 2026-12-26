@@ -14,13 +14,12 @@ These jobs run only while the repository is public. A CloudFront cache refresh i
 ## Connect AWS once
 
 1. In the AWS account that owns the site, open [CloudShell](https://console.aws.amazon.com/cloudshell/home). Use an identity authorized to list CloudFront distributions, inspect IAM roles and OIDC providers and create a scoped role, inline policy and GitHub provider if needed. Review [the setup script](scripts/ci/setup_aws.py) before running it.
-2. In CloudShell, download the script from a reviewed commit. This example selects the current master commit. Confirm the printed revision matches the one you reviewed before executing the downloaded file.
+2. Run this in CloudShell. The URL is pinned to the [reviewed setup script](https://github.com/ycorcos1/Portfolio/blob/1c32e2050a5f9fce1f19a90ab7f39342b3a9f477/scripts/ci/setup_aws.py). If the origin hostname does not indicate the bucket region, the script asks for the AWS region code shown in S3.
 
 ```bash
-rev=$(git ls-remote https://github.com/ycorcos1/Portfolio.git refs/heads/master | cut -f1)
-echo "$rev"
-setup_file=$(mktemp)
-curl -fsSL "https://raw.githubusercontent.com/ycorcos1/Portfolio/$rev/scripts/ci/setup_aws.py" -o "$setup_file" && python3 "$setup_file"
+f=$(mktemp) &&
+curl -fsSL https://raw.githubusercontent.com/ycorcos1/Portfolio/1c32e2050a5f9fce1f19a90ab7f39342b3a9f477/scripts/ci/setup_aws.py -o "$f" &&
+python3 "$f"
 ```
 
 3. Check the detected bucket and path. Type `SETUP` only when they match the existing site. The script queries CloudFront and IAM. It never writes to S3, changes CloudFront, or creates access keys. It stops if the default origin is ambiguous, uses a custom hostname, or an existing role or provider conflicts.
