@@ -14,11 +14,11 @@ These jobs run only while the repository is public. A CloudFront cache refresh i
 ## Connect AWS once
 
 1. In the AWS account that owns the site, open [CloudShell](https://console.aws.amazon.com/cloudshell/home). Use an identity authorized to list CloudFront distributions, inspect IAM roles and OIDC providers and create a scoped role, inline policy and GitHub provider if needed. Review [the setup script](scripts/ci/setup_aws.py) before running it.
-2. Run this in CloudShell. The URL is pinned to the [reviewed setup script](https://github.com/ycorcos1/Portfolio/blob/1c32e2050a5f9fce1f19a90ab7f39342b3a9f477/scripts/ci/setup_aws.py). If the origin hostname does not indicate the bucket region, the script asks for the AWS region code shown in S3.
+2. Run this in CloudShell. The URL is pinned to the [reviewed setup script](https://github.com/ycorcos1/Portfolio/blob/c27bc7a57a27290b466eda874c29a33652924b80/scripts/ci/setup_aws.py). If the origin hostname does not indicate the bucket region, the script asks for the AWS region code shown in S3.
 
 ```bash
 f=$(mktemp) &&
-curl -fsSL https://raw.githubusercontent.com/ycorcos1/Portfolio/1c32e2050a5f9fce1f19a90ab7f39342b3a9f477/scripts/ci/setup_aws.py -o "$f" &&
+curl -fsSL https://raw.githubusercontent.com/ycorcos1/Portfolio/c27bc7a57a27290b466eda874c29a33652924b80/scripts/ci/setup_aws.py -o "$f" &&
 python3 "$f"
 ```
 
