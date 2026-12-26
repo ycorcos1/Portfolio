@@ -30,7 +30,7 @@ NODE_PATH="$PWD/scripts/ci/node_modules" node scripts/check-navigation.cjs
 
 Set `CHROMIUM_PATH` to use an existing Chromium executable. The script intercepts all requests, serves files from the local build and blocks external requests. It covers the homepage actions, routes, mobile menu, sample interactions, search, theme, filters, media and résumé.
 
-The separate release simulation requires **Bash 4 or later** and **jq**. Neither is installed by npm. With those tools on your path, run `bash scripts/ci/test-deploy.sh` from the repository root. It uses a fake AWS client.
+The separate release simulations require Bash 4+, jq and Python 3. Run `bash scripts/ci/test-deploy.sh` and `python3 -B scripts/ci/test_setup_aws.py` from the repository root. Both use simulated AWS responses.
 
 The interactive project samples use fictional input and deterministic local state. The Q&A is editorial content. Neither calls an AI provider.
 
@@ -38,4 +38,4 @@ All variables beginning with `REACT_APP_` are visible in the client build. Only 
 
 ## Automated checks and publishing
 
-[GitHub Actions](.github/workflows/portfolio.yml) builds and tests pull requests into `master` and pushes to `master` while this repository is public. Publishing to the existing S3 and CloudFront site is disabled by default. See the [deployment guide](DEPLOYMENT.md) for setup, costs, safeguards and recovery.
+[GitHub Actions](.github/workflows/portfolio.yml) builds and tests pull requests into `master` and pushes to `master` while this repository is public. Automatic S3 publishing is disabled by default. Check AWS access and publish once from separate manual options. CloudFront refreshes on normal cache expiry. See the [deployment guide](DEPLOYMENT.md) for setup, costs, safeguards and recovery.
