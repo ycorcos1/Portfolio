@@ -124,16 +124,28 @@ const symbols = {
 export function Architecture({ project }) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [preference] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)"));
+  const [reduced, setReduced] = useState(preference.matches);
   const last = project.flow.length - 1;
 
   useEffect(() => {
-    if (!playing) return;
+    const update = () => {
+      setReduced(preference.matches);
+      if (preference.matches) setPlaying(false);
+    };
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, [preference]);
+
+  useEffect(() => {
+    if (!playing || reduced) return;
     const timer = setTimeout(() => {
       setStep(step + 1);
       if (step + 1 === last) setPlaying(false);
     }, 3200);
     return () => clearTimeout(timer);
-  }, [playing, step, last]);
+  }, [playing, step, last, reduced]);
 
   function toggle() {
     if (!playing && step === last) setStep(0);
@@ -144,10 +156,16 @@ export function Architecture({ project }) {
     <section className="flow">
       <div className="flow-header">
         <h2>How it works</h2>
-        <button type="button" onClick={toggle}>
-          <span aria-hidden="true">{playing ? "Ⅱ " : "▷ "}</span>
-          {playing ? "Pause" : step === last ? "Replay" : "Play flow"}
-        </button>
+        {reduced ? (
+          <button type="button" onClick={() => setStep(step === last ? 0 : step + 1)}>
+            {step === last ? "Start over" : "Next step"}
+          </button>
+        ) : (
+          <button type="button" onClick={toggle}>
+            <span aria-hidden="true">{playing ? "Ⅱ " : "▷ "}</span>
+            {playing ? "Pause" : step === last ? "Replay" : "Play flow"}
+          </button>
+        )}
       </div>
       <div className="flow-path" role="group" aria-label="Data flow">
         {project.flow.map(([name], index) => (

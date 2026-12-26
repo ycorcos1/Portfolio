@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId, useState } from "react";
 import { Link } from "react-router-dom";
 
 // Use brand marks when identifiable, initials elsewhere and a generic civic icon for Treasury.
@@ -46,6 +46,9 @@ function Mark({ role }) {
 }
 
 export default function RoleCard({ role, compact = false }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const Heading = compact ? "h3" : "h2";
   const heading = (
     <>
       <span className="employer-mark" aria-hidden="true" data-company={role.slug}>
@@ -65,12 +68,20 @@ export default function RoleCard({ role, compact = false }) {
   return (
     <li>
       {first ? (
-        <details>
-          <summary className="job-row">
-            {heading}
-            <span aria-hidden="true" className="job-toggle" />
-          </summary>
-          <div className="job-body">
+        <>
+          <Heading>
+            <button
+              type="button"
+              className="job-row"
+              aria-expanded={open}
+              aria-controls={panelId}
+              onClick={() => setOpen(!open)}
+            >
+              {heading}
+              <span aria-hidden="true" className="job-toggle" />
+            </button>
+          </Heading>
+          <div className="job-body" id={panelId} hidden={!open}>
             <p>{first}</p>
             {!compact && others.length > 0 && (
               <ul>
@@ -86,9 +97,9 @@ export default function RoleCard({ role, compact = false }) {
               </Link>
             )}
           </div>
-        </details>
+        </>
       ) : (
-        <div className="job-row">{heading}</div>
+        <Heading className="job-row">{heading}</Heading>
       )}
     </li>
   );

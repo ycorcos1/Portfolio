@@ -88,7 +88,11 @@ export default function Home() {
         </div>
         <ul className="career">
           {ExperienceList.slice(0, 3).map((role) => (
-            <RoleCard key={role.company} role={role} compact />
+            <RoleCard
+              key={role.slug || [role.company, role.title, role.dates].join("|")}
+              role={role}
+              compact
+            />
           ))}
         </ul>
       </section>

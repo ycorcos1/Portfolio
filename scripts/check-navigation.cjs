@@ -116,16 +116,26 @@ async function check(browser, width, origin) {
   await search.fill("codeSensei");
   await search.press("Enter");
   await loaded("CodeSensei");
-  await page.getByRole("button", { name: "Play flow" }).click();
-  await page.getByRole("button", { name: "Pause" }).click();
-  await page.getByRole("button", { name: "Lambda", exact: true }).click();
+  const advance = page.getByRole("button", { name: "Next step", exact: true });
+  await advance.click();
+  assert.equal(
+    await page.getByRole("button", { name: "Lambda", exact: true }).getAttribute("aria-pressed"),
+    "true"
+  );
   await page.locator(".flow p").filter({ hasText: "assembles" }).waitFor();
   if (width === 1366) {
+    await page.clock.fastForward(3500);
+    assert.equal(await page.locator(".flow-path [aria-pressed=true]").innerText(), "Lambda");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.getByRole("button", { name: "Play flow" }).click();
     await page.clock.fastForward(3300);
     await page.getByRole("button", { name: "Replay" }).waitFor();
     await page.getByRole("button", { name: "Replay" }).click();
     await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Play flow" }).click();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await advance.waitFor();
+    await page.clock.fastForward(3400);
     assert.equal(await page.locator(".flow-path [aria-pressed=true]").innerText(), "Monaco");
   }
   await page.getByRole("button", { name: "Copy share link" }).click();
@@ -156,9 +166,10 @@ async function check(browser, width, origin) {
   await page.getByRole("button", { name: "Switch color theme" }).click();
   await nav("Experience", "Experience");
   await page.getByText("Mar 2026 to Present").waitFor();
-  const role = page.locator(".career summary").filter({ hasText: "Perpetual" });
+  const role = page.getByRole("heading", { name: /Perpetual/, level: 2 }).getByRole("button");
   await role.focus();
   await role.press("Enter");
+  assert.equal(await role.getAttribute("aria-expanded"), "true");
   await page.getByText("Read about Perpetual", { exact: false }).click();
   await loaded("Software Engineer");
   if (width !== 320) {
