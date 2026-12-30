@@ -10,7 +10,11 @@ const { root, origin: production, serveBuild } = require("./ci/local-site.cjs");
 assert(fs.existsSync(path.join(root, "index.html")), "Build the site first");
 
 async function check(browser, width, origin) {
-  const page = await browser.newPage({ viewport: { width, height: 880 }, reducedMotion: "reduce" });
+  const page = await browser.newPage({
+    viewport: { width, height: 880 },
+    hasTouch: width < 740,
+    reducedMotion: "reduce",
+  });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(4000);
@@ -58,6 +62,32 @@ async function check(browser, width, origin) {
   await page.goto(origin);
   await loaded("Yahav Corcos");
 
+  if (width < 740) {
+    const photo = page.locator(".portrait");
+    const theme = () => page.locator('meta[name="theme-color"]').getAttribute("content");
+    const original = await theme();
+    const retro = () => page.evaluate(() => document.body.classList.contains("theme-retro"));
+    await photo.tap();
+    assert.equal(await retro(), false);
+    await photo.tap();
+    assert.equal(await retro(), true);
+    await photo.tap();
+    await photo.tap();
+    assert.equal(await retro(), false);
+    const touch = { pointerType: "touch", isPrimary: true };
+    await page.clock.install();
+    await photo.dispatchEvent("pointerdown", touch);
+    await photo.dispatchEvent("pointercancel", touch);
+    await page.clock.fastForward(1300);
+    assert.equal(await retro(), false);
+    await photo.dispatchEvent("pointerdown", touch);
+    await page.clock.fastForward(1300);
+    await photo.dispatchEvent("pointerup", touch);
+    assert.equal(await retro(), true);
+    await photo.press("Enter");
+    assert.equal(await theme(), original);
+    assert.equal(await retro(), false);
+  }
   if (width === 1366) {
     const portrait = page.locator(".portrait");
     await portrait.waitFor();
