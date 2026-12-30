@@ -64,6 +64,8 @@ async function check(browser, width, origin) {
 
   if (width < 740) {
     const photo = page.locator(".portrait");
+    const theme = () => page.locator('meta[name="theme-color"]').getAttribute("content");
+    const original = await theme();
     const retro = () => page.evaluate(() => document.body.classList.contains("theme-retro"));
     await photo.tap();
     assert.equal(await retro(), false);
@@ -83,6 +85,7 @@ async function check(browser, width, origin) {
     await photo.dispatchEvent("pointerup", touch);
     assert.equal(await retro(), true);
     await photo.press("Enter");
+    assert.equal(await theme(), original);
     assert.equal(await retro(), false);
   }
   if (width === 1366) {
