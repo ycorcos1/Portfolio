@@ -11,24 +11,59 @@ import Showcase from "../components/Showcase";
 import SkillsBand from "../components/SkillsBand";
 
 function Portrait() {
-  const timer = useRef();
-  const cancel = () => clearTimeout(timer.current);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  function hold() {
+  const timer = useRef(null);
+  const lastTap = useRef(null);
+  function cancel() {
+    clearTimeout(timer.current);
+    timer.current = null;
+  }
+  useEffect(() => {
+    window.addEventListener("blur", cancel);
+    return () => {
+      cancel();
+      window.removeEventListener("blur", cancel);
+    };
+  }, []);
+  function hold(event) {
+    if (event.button > 0 || (event.pointerType && !event.isPrimary)) return;
     cancel();
-    timer.current = setTimeout(toggleRetro, 3000);
+    timer.current = setTimeout(
+      () => {
+        timer.current = null;
+        lastTap.current = null;
+        toggleRetro();
+      },
+      event.pointerType === "touch" ? 1100 : 3000
+    );
+  }
+  function release(event) {
+    if (timer.current === null || (event.pointerType && !event.isPrimary)) return;
+    cancel();
+    const now = performance.now();
+    if (lastTap.current !== null && now - lastTap.current < 500) {
+      lastTap.current = null;
+      toggleRetro();
+    } else {
+      lastTap.current = now;
+    }
   }
   return (
-    <div
+    <button
+      type="button"
+      aria-label="Yahav Corcos. Double tap or hold for retro mode"
       className="portrait"
+      onContextMenu={(event) => event.preventDefault()}
+      onClick={(event) => {
+        if (event.detail === 0) toggleRetro();
+      }}
       onPointerDown={hold}
-      onPointerUp={cancel}
+      onPointerUp={release}
       onPointerLeave={cancel}
       onPointerCancel={cancel}
     >
-      <div className="orbit" />
-      <img src={profileImg} alt="Yahav Corcos" width="300" height="300" draggable="false" />
-    </div>
+      <span className="orbit" />
+      <img src={profileImg} alt="" width="300" height="300" draggable="false" />
+    </button>
   );
 }
 

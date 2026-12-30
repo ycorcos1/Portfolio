@@ -334,6 +334,10 @@ body :focus-visible {
   padding: 5px 0;
 }
 .portrait {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   width: min(88%, 334px);
   margin: auto;
   aspect-ratio: 1;
@@ -341,6 +345,9 @@ body :focus-visible {
   display: grid;
   place-items: center;
   isolation: isolate;
+}
+.portrait > * {
+  pointer-events: none;
 }
 .portrait img {
   position: absolute;
@@ -1571,5 +1578,19 @@ button.job-row:hover strong {
         translate: 0 0;
       }
     }
+  }
+}
+
+/* Keep the mobile portrait reachable and the primary link legible in retro mode. */
+body.theme-retro .hero .primary {
+  background: #58ffab;
+  color: #071a13;
+}
+@media (max-width: 740px) {
+  body.theme-retro {
+    font-family: var(--mono) !important;
+  }
+  body.theme-retro .intro h1 {
+    letter-spacing: -0.043em;
   }
 }
