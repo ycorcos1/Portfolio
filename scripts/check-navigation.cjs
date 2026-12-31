@@ -69,10 +69,15 @@ async function check(browser, width, origin) {
         await document.fonts.ready;
         const title = document.querySelector(".intro h1");
         const city = document.querySelector(".arcade-sky");
+        const source = getComputedStyle(city).backgroundImage;
+        if (!source.startsWith('url("')) return false;
+        const skyline = new Image();
+        skyline.src = source.slice(5, -2);
+        await skyline.decode();
         return (
           getComputedStyle(title).fontFamily.includes("YCArcade") &&
           document.fonts.check("16px YCArcade") &&
-          getComputedStyle(city).backgroundImage !== "none" &&
+          skyline.naturalWidth > 0 &&
           document.documentElement.scrollWidth <= innerWidth
         );
       }),

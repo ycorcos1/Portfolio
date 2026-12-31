@@ -255,7 +255,7 @@
       .demo-foot button,
       .filters button,
       .flow button,
-      a.bg-brand,
+      :is(a, button).bg-brand,
       .copy-control button
     ) {
     background: #2d245c;
@@ -271,7 +271,7 @@
       .action.primary,
       .demo-foot button,
       .back-top,
-      a.bg-brand,
+      :is(a, button).bg-brand,
       .filters button[aria-pressed="true"],
       .flow button[aria-pressed="true"]
     ) {
