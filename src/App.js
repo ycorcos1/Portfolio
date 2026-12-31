@@ -3,6 +3,7 @@ import React, { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "./styles/index.css";
 import "./styles/portfolio.css";
+import "./styles/arcade.css";
 import LoadingPage from "./pages/LoadingPage";
 import RouteBoundary from "./components/RouteBoundary";
 import BackToTop from "./components/BackToTop";

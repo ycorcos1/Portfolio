@@ -20,12 +20,6 @@ body.light {
   --blue: #234fc2;
   --wash: #5083fa13;
 }
-body.theme-retro {
-  --blue: #58ffab;
-  --ink: #e6ffe6;
-  --panel: #071a13;
-  --surface: #080e0b;
-}
 .light :is([class*="text-text"], [class*="text-white"], .text-brand) {
   color: var(--ink);
 }
@@ -1455,9 +1449,6 @@ button.job-row:hover strong {
 .light .themed-project {
   --blue: var(--accent-light);
 }
-.theme-retro .themed-project {
-  --blue: #58ffab;
-}
 .themed-project .demo-foot button {
   background: var(--accent-dark);
 }
@@ -1578,19 +1569,5 @@ button.job-row:hover strong {
         translate: 0 0;
       }
     }
-  }
-}
-
-/* Keep the mobile portrait reachable and the primary link legible in retro mode. */
-body.theme-retro .hero .primary {
-  background: #58ffab;
-  color: #071a13;
-}
-@media (max-width: 740px) {
-  body.theme-retro {
-    font-family: var(--mono) !important;
-  }
-  body.theme-retro .intro h1 {
-    letter-spacing: -0.043em;
   }
 }

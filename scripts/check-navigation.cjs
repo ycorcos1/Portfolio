@@ -62,6 +62,24 @@ async function check(browser, width, origin) {
   await page.goto(origin);
   await loaded("Yahav Corcos");
 
+  async function checkArcade() {
+    await page.locator(".arcade-hud").waitFor();
+    assert(
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        const title = document.querySelector(".intro h1");
+        const city = document.querySelector(".arcade-sky");
+        return (
+          getComputedStyle(title).fontFamily.includes("YCArcade") &&
+          document.fonts.check("16px YCArcade") &&
+          getComputedStyle(city).backgroundImage !== "none" &&
+          document.documentElement.scrollWidth <= innerWidth
+        );
+      }),
+      "Arcade visuals should load without horizontal overflow"
+    );
+  }
+  assert(!(await page.locator(".arcade-hud").isVisible()));
   if (width < 740) {
     const photo = page.locator(".portrait");
     const theme = () => page.locator('meta[name="theme-color"]').getAttribute("content");
@@ -71,6 +89,7 @@ async function check(browser, width, origin) {
     assert.equal(await retro(), false);
     await photo.tap();
     assert.equal(await retro(), true);
+    await checkArcade();
     await photo.tap();
     await photo.tap();
     assert.equal(await retro(), false);
@@ -98,6 +117,7 @@ async function check(browser, width, origin) {
       await portrait.dispatchEvent("pointerdown");
       await page.clock.fastForward(3100);
       await portrait.dispatchEvent("pointerup");
+      if (retro) await checkArcade();
       assert.equal(
         await page.evaluate(() => document.body.classList.contains("theme-retro")),
         retro
