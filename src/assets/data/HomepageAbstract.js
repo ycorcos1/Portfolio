@@ -1,1 +1,2 @@
-export const HomepageAbstract = "I build tools that help developers review code, legal teams draft documents and analysts verify companies.";
+export const HomepageAbstract =
+  "I build full-stack applications and AI systems that automate repetitive work and make complex tasks easier.";

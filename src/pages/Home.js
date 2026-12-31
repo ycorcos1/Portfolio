@@ -94,7 +94,7 @@ export default function Home() {
               Yahav Corcos<span>.</span>
             </h1>
             <p className="role">
-              AI Engineer <span>&amp;</span> Full-Stack Developer
+              AI Engineer <span>&amp;</span> Software Developer
             </p>
             <p className="bio">{HomepageAbstract}</p>
             <div className="actions">
