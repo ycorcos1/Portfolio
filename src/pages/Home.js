@@ -62,6 +62,9 @@ function Portrait() {
       onPointerCancel={cancel}
     >
       <span className="orbit" />
+      <span className="arcade-tag" aria-hidden="true">
+        1P
+      </span>
       <img src={profileImg} alt="" width="300" height="300" draggable="false" />
     </button>
   );
@@ -78,8 +81,14 @@ export default function Home() {
   return (
     <>
       <section className="hero" onPointerMove={glow}>
+        <div className="arcade-sky" aria-hidden="true" />
         <div className="wrap hero-inner">
           <div className="intro">
+            <div className="arcade-hud" aria-hidden="true">
+              PLAYER 01 <i />
+              <i />
+              <i />
+            </div>
             <div className="eyebrow location">New York City</div>
             <h1>
               Yahav Corcos<span>.</span>
