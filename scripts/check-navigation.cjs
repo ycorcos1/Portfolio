@@ -323,7 +323,15 @@ async function check(browser, width, origin) {
   await input.press("Enter");
   await page.getByText("What stack does it use?").click();
   await page.getByLabel("Close assistant").click();
-  await page.locator(".secret-dot").click();
+  const dot = page.locator(".secret-dot");
+  await dot.dispatchEvent("pointerdown");
+  await dot.dispatchEvent("pointerleave");
+  await page.locator(".portrait").dispatchEvent("pointerdown");
+  await page.locator(".portrait").dispatchEvent("pointercancel");
+  await dot.dispatchEvent("click", { detail: 1 });
+  assert(!(await page.locator(".lab-dialog").isVisible()));
+  if (width < 740) await dot.tap();
+  else await dot.click();
   const lab = page.locator(".lab-dialog");
   for (const mode of [
     "Digital rain",

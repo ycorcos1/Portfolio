@@ -1,8 +1,15 @@
 import RouteBoundary from "./RouteBoundary";
-import React, { lazy, Suspense, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 const Lab = lazy(() => import("./Lab"));
 export default function SecretTitle() {
   const pressed = useRef(false);
+  useEffect(() => {
+    const reset = () => {
+      pressed.current = false;
+    };
+    document.addEventListener("pointerdown", reset, true);
+    return () => document.removeEventListener("pointerdown", reset, true);
+  }, []);
   const modal = useRef(null);
   const [visible, setVisible] = useState(false);
   function close() {
@@ -18,6 +25,9 @@ export default function SecretTitle() {
           aria-haspopup="dialog"
           onPointerDown={() => {
             pressed.current = true;
+          }}
+          onPointerLeave={() => {
+            pressed.current = false;
           }}
           onPointerCancel={() => {
             pressed.current = false;
