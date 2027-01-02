@@ -313,24 +313,42 @@ async function check(browser, width, origin) {
     copy.includes("CodeSensei") && copy.includes("Project directory") && !copy.includes("<script")
   );
   await page.locator(".ask-launch").click();
-  await page.getByText("AWS experience", { exact: true }).click();
+  await page.getByRole("button", { name: "AWS experience" }).click();
   await page
     .locator(".guide-log")
     .getByText(/Bedrock/)
     .waitFor();
   assert.equal(await page.locator(".guide-typing").count(), 0);
+  const replies = page.locator(".guide-log div p:not(.asked)");
+  const first = await replies.last().innerText();
+  await page.getByRole("button", { name: "AWS experience" }).click();
+  assert.notEqual(await replies.last().innerText(), first);
+  assert.equal(await page.locator(".guide-thinking").count(), 0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const input = page.locator(".guide-input input");
   await input.fill("CodeSensei");
   await input.press("Enter");
+  await page.locator(".guide-thinking").waitFor();
   const typing = page.locator(".guide-typing");
+  await page.clock.fastForward(925);
   await typing.waitFor();
   await page.getByText("What stack does it use?").click();
+  await page.clock.fastForward(925);
   await typing.waitFor();
   await page.clock.fastForward(2000);
   await typing.waitFor({ state: "detached" });
-  assert.equal(await page.locator(".guide-log a").count(), 3);
+  assert.equal(await page.locator(".guide-log a").count(), 4);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const prompt of ["go on", "another example", "more"]) {
+    await input.fill(prompt);
+    await input.press("Enter");
+  }
+  const examples = (await replies.allTextContents()).slice(-3);
+  assert.equal(new Set(examples).size, 3);
+  assert(examples.every((line) => /highlight a function|line numbers|earlier comments/.test(line)));
+  await input.fill("What was hardest?");
+  await input.press("Enter");
+  assert.match(await replies.last().innerText(), /One challenge for CodeSensei/);
   await page.getByLabel("Close assistant").click();
   const dot = page.locator(".secret-dot");
   await dot.dispatchEvent("pointerdown");
