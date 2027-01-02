@@ -1,3 +1,4 @@
+import RouteBoundary from "./RouteBoundary";
 import React, { lazy, Suspense, useState, useRef } from "react";
 const Guide = lazy(() => import("./Guide"));
 export default function Assistant() {
@@ -26,9 +27,18 @@ export default function Assistant() {
       >
         <div className="guide-body">
           {opened && (
-            <Suspense fallback={<button onClick={() => dialog.current.close()}>Close</button>}>
-              <Guide close={() => dialog.current.close()} />
-            </Suspense>
+            <RouteBoundary
+              fallback={
+                <div role="alert">
+                  <p>This feature couldn’t load. Reload the page to try again.</p>
+                  <button onClick={() => dialog.current.close()}>Close</button>
+                </div>
+              }
+            >
+              <Suspense fallback={<button onClick={() => dialog.current.close()}>Close</button>}>
+                <Guide close={() => dialog.current.close()} />
+              </Suspense>
+            </RouteBoundary>
           )}
         </div>
       </dialog>

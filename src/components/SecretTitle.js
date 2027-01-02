@@ -1,6 +1,8 @@
+import RouteBoundary from "./RouteBoundary";
 import React, { lazy, Suspense, useRef, useState } from "react";
 const Lab = lazy(() => import("./Lab"));
 export default function SecretTitle() {
+  const pressed = useRef(false);
   const modal = useRef(null);
   const [visible, setVisible] = useState(false);
   function close() {
@@ -14,7 +16,16 @@ export default function SecretTitle() {
           className="secret-dot"
           aria-label="Secret arcade"
           aria-haspopup="dialog"
-          onClick={() => {
+          onPointerDown={() => {
+            pressed.current = true;
+          }}
+          onPointerCancel={() => {
+            pressed.current = false;
+          }}
+          onClick={(event) => {
+            // A portrait gesture can move this button under the released finger.
+            if (event.detail !== 0 && !pressed.current) return;
+            pressed.current = false;
             setVisible(true);
             modal.current.showModal();
           }}
@@ -29,15 +40,24 @@ export default function SecretTitle() {
         onClose={() => setVisible(false)}
       >
         {visible && (
-          <Suspense
+          <RouteBoundary
             fallback={
-              <button className="action" onClick={close}>
-                Close
-              </button>
+              <div role="alert">
+                <p>This feature couldn’t load. Reload the page to try again.</p>
+                <button onClick={close}>Close</button>
+              </div>
             }
           >
-            <Lab exit={close} />
-          </Suspense>
+            <Suspense
+              fallback={
+                <button className="action" onClick={close}>
+                  Close
+                </button>
+              }
+            >
+              <Lab exit={close} />
+            </Suspense>
+          </RouteBoundary>
         )}
       </dialog>
     </>

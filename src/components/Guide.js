@@ -23,7 +23,7 @@ const facts = [
   [
     "cloud",
     "aws amazon cloud architecture serverless deployment lambda s3 bedrock infrastructure",
-    "StenoAI stores documents in S3 and drafts letters with Amazon Bedrock. In CodeSensei, Lambda prepares the context for a code review. This portfolio ships through GitHub Actions to S3 behind CloudFront.",
+    "StenoAI stores documents in S3 and drafts letters with Amazon Bedrock. In CodeSensei, Lambda prepares the context for a code review. GitHub Actions builds and tests this portfolio. S3 hosts the files behind CloudFront.",
     "Explore StenoAI",
     "/projects/steno-ai",
   ],

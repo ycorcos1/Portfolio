@@ -206,7 +206,7 @@ function Terminal({ exit }) {
     set("");
     if (cmd === "exit") return exit();
     if (cmd === "clear") return log([]);
-    if (Object.hasOwn(routes, cmd)) {
+    if (Object.prototype.hasOwnProperty.call(routes, cmd)) {
       exit();
       return navigate(routes[cmd]);
     }

@@ -108,8 +108,8 @@ async function check(browser, width, origin) {
     await page.clock.fastForward(1300);
     await photo.dispatchEvent("pointerup", touch);
     assert.equal(await retro(), true);
-    await photo.tap();
-    await photo.tap();
+    assert.equal(await page.locator(".lab-dialog").isVisible(), false);
+    await photo.press("Enter");
     assert.equal(await theme(), original);
     assert.equal(await retro(), false);
   }
@@ -119,7 +119,7 @@ async function check(browser, width, origin) {
     await portrait.press("Enter");
     await checkArcade();
     await portrait.press("Enter");
-    assert(!await page.locator(".arcade-hud").isVisible());
+    assert(!(await page.locator(".arcade-hud").isVisible()));
     const isLight = () => page.evaluate(() => document.body.classList.contains("light"));
     if (!(await isLight())) await page.getByRole("button", { name: "Switch color theme" }).click();
     await page.clock.install();
@@ -305,7 +305,7 @@ async function check(browser, width, origin) {
       ).violations.map((v) => [v.id, v.impact, v.nodes.map((n) => n.target)])
     );
     console.log("Homepage accessibility", JSON.stringify(issues));
-    assert(!issues.some((v) => v[1] === "critical"));
+    assert(!issues.some((v) => ["critical", "serious"].includes(v[1])));
   }
   const offline = await page.locator(".offline-link").getAttribute("href");
   const copy = fs.readFileSync(path.join(root, offline), "utf8");

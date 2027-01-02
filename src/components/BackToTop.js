@@ -11,7 +11,7 @@ export default function BackToTop() {
       if (progress) progress.style.transform = "scaleX(" + fraction + ")";
     };
     const observer = new ResizeObserver(update);
-    observer.observe(document.body);
+    observer.observe(document.getElementById("main"));
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
