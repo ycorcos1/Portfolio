@@ -108,15 +108,18 @@ async function check(browser, width, origin) {
     await page.clock.fastForward(1300);
     await photo.dispatchEvent("pointerup", touch);
     assert.equal(await retro(), true);
-    await photo.focus();
-    assert(await photo.evaluate((el) => el === document.activeElement));
-    await photo.press("Enter");
+    await photo.tap();
+    await photo.tap();
     assert.equal(await theme(), original);
     assert.equal(await retro(), false);
   }
   if (width === 1366) {
     const portrait = page.locator(".portrait");
     await portrait.waitFor();
+    await portrait.press("Enter");
+    await checkArcade();
+    await portrait.press("Enter");
+    assert(!await page.locator(".arcade-hud").isVisible());
     const isLight = () => page.evaluate(() => document.body.classList.contains("light"));
     if (!(await isLight())) await page.getByRole("button", { name: "Switch color theme" }).click();
     await page.clock.install();
