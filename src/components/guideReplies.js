@@ -89,6 +89,24 @@ const replies = {
   ],
 };
 
+const walkthroughs = {
+  codesensei: [
+    "Say you highlight a function that looks wrong. CodeSensei sends the selection and discussion to Claude, then shows a suggested patch you can review in the editor.",
+    "One tricky part is what happens after someone edits the file. CodeSensei tracks the selected code so a comment can stay with it even if the line numbers change.",
+    "It gives Claude more than the selected lines. The review thread goes along too, so earlier comments can inform the next suggestion.",
+  ],
+  "steno-ai": [
+    "A legal team starts with a template and uploads the case files. Claude drafts the letter, then multiple people can work on the same draft at once.",
+    "For a long case file, StenoAI breaks the material into smaller pieces and brings the results back together. That lets the team work with a single draft.",
+    "The team can keep editing while the AI helps revise a section. StenoAI uses Y.js to keep those edits in sync and saves revisions in Postgres.",
+  ],
+  intellicheck: [
+    "A reviewer can see whether a company’s domain and email records check out. IntelliCheck combines those findings with a model’s assessment and shows the evidence behind the score.",
+    "Some verification checks take a while. IntelliCheck queues them in the background so a reviewer can keep using the dashboard while the results come in.",
+    "The rules check things like domain registration and email records. GPT-4 then helps adjust the risk score, and a person can look into anything that seems off.",
+  ],
+};
+
 const stacks = {
   codesensei: [
     "CodeSensei pairs a React front end with Monaco, the code editor. Lambda handles the backend, and Claude runs through Amazon Bedrock.",
@@ -128,7 +146,9 @@ function options([id, , text, , , project], question) {
       /architecture|how .*work|under the hood|tell me more|what else/i.test(question) &&
       architecture?.length
     )
-      return architecture.map((x) => `Here’s one part of how ${name} works. ${x}`);
+      return (
+        walkthroughs[id] || architecture.map((x) => `Here’s one part of how ${name} works. ${x}`)
+      );
     if (!replies[id])
       return [
         text,
