@@ -108,6 +108,8 @@ async function check(browser, width, origin) {
     await page.clock.fastForward(1300);
     await photo.dispatchEvent("pointerup", touch);
     assert.equal(await retro(), true);
+    await photo.focus();
+    assert(await photo.evaluate((el) => el === document.activeElement));
     await photo.press("Enter");
     assert.equal(await theme(), original);
     assert.equal(await retro(), false);

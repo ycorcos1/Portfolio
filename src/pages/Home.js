@@ -55,7 +55,13 @@ function Portrait() {
       aria-label="Yahav Corcos. Double tap or hold for retro mode"
       className="portrait"
       onContextMenu={(event) => event.preventDefault()}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (!event.repeat) toggleRetro();
+      }}
       onClick={(event) => {
+        // Space and assistive technology also activate a button without a pointer.
         if (event.detail === 0) toggleRetro();
       }}
       onPointerDown={hold}
