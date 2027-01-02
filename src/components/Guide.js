@@ -236,14 +236,35 @@ export default function Guide({ close }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const log = useRef(null);
+  const [shown, setShown] = useState(null);
+  const latest = messages[messages.length - 1];
+  useEffect(() => {
+    if (!latest || !latest.animate) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const length = latest.fact[2].length;
+    const duration = Math.min(1550, Math.max(450, length * 8));
+    const start = performance.now();
+    function finish() {
+      clearInterval(timer);
+      setShown(null);
+    }
+    const timer = setInterval(() => {
+      const elapsed = performance.now() - start;
+      if (elapsed >= duration || motion.matches) finish();
+      else setShown(Math.floor((length * elapsed) / duration));
+    }, 32);
+    return () => clearInterval(timer);
+  }, [latest]);
   useEffect(() => {
     log.current.scrollTop = log.current.scrollHeight;
-  }, [messages]);
+  }, [messages, shown]);
   function ask(q) {
     if (!q.trim()) return;
+    const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setShown(animate ? 0 : null);
     setMessages((old) => [
       ...old.slice(-11),
-      { q: q.trim(), fact: answer(q.trim(), old[old.length - 1]?.fact) },
+      { animate, q: q.trim(), fact: answer(q.trim(), old[old.length - 1]?.fact) },
     ]);
     setDraft("");
   }
@@ -267,10 +288,18 @@ export default function Guide({ close }) {
         {messages.map(({ q, fact }, i) => (
           <div key={i}>
             <p className="asked">{q}</p>
-            <p>{fact[2]}</p>
-            <Link onClick={close} to={fact[4]}>
-              {fact[3]} →
-            </Link>
+            {i === messages.length - 1 && shown !== null ? (
+              <p className="guide-typing" aria-hidden="true">
+                {fact[2].slice(0, shown)}
+              </p>
+            ) : (
+              <>
+                <p>{fact[2]}</p>
+                <Link onClick={close} to={fact[4]}>
+                  {fact[3]} →
+                </Link>
+              </>
+            )}
           </div>
         ))}
       </div>
