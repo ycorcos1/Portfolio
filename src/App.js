@@ -14,7 +14,7 @@ import { MotionConfig } from "framer-motion";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
-const Home = lazy(() => import("./pages/Home"));
+import Home from "./pages/Home";
 const Resume = lazy(() => import("./pages/Resume"));
 const About = lazy(() => import("./pages/About"));
 const Experience = lazy(() => import("./pages/Experience"));

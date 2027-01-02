@@ -71,6 +71,8 @@ export default function Network() {
     function leave() {
       pointer = null;
     }
+    const theme = new MutationObserver(restart);
+    theme.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     const resize = new ResizeObserver(size);
     resize.observe(hero);
     const observer = new IntersectionObserver(([entry]) => {
@@ -83,6 +85,7 @@ export default function Network() {
     document.addEventListener("visibilitychange", restart);
     preference.addEventListener("change", restart);
     return () => {
+      theme.disconnect();
       resize.disconnect();
       observer.disconnect();
       cancelAnimationFrame(frame);

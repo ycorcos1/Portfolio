@@ -77,8 +77,8 @@ jobs:
           python3 -m http.server 8917 --bind 127.0.0.1 --directory build >"$RUNNER_TEMP/server.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          npm install --prefix "$RUNNER_TEMP/audit" --ignore-scripts --no-audit --no-fund lighthouse@12.8.2
-          "$RUNNER_TEMP/audit/node_modules/.bin/lighthouse" http://127.0.0.1:8917/ \
+          npm ci --prefix scripts/audit --ignore-scripts --no-audit --no-fund
+          scripts/audit/node_modules/.bin/lighthouse http://127.0.0.1:8917/ \
             --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet \
             --only-categories=performance,accessibility,seo --output=json --output-path="$RUNNER_TEMP/report.json"
           node -e '
