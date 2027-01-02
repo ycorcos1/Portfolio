@@ -8,6 +8,7 @@ export default class RouteBoundary extends React.Component {
   }
   render() {
     if (!this.state.failed) return this.props.children;
+    if (this.props.fallback) return this.props.fallback;
     return (
       <section className="wrap page" role="alert">
         <h1>This page couldn’t load.</h1>

@@ -1,5 +1,6 @@
 // src/components/Footer.js
 import React from "react";
+import { publications } from "../utils/publication";
 import { Link } from "react-router-dom";
 
 export default function Footer() {
@@ -44,6 +45,15 @@ export default function Footer() {
             LinkedIn
           </a>
         </div>
+        {publications && (
+          <a
+            className="offline-link"
+            href={publications + "/portfolio.html"}
+            download="Yahav-Corcos-Portfolio.html"
+          >
+            Save offline copy ↓
+          </a>
+        )}
         <p>
           © {new Date().getFullYear()} yahavcorcos.com · Designed by{" "}
           <span className="text-white">Yahav Corcos</span>

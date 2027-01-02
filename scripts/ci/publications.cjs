@@ -137,6 +137,14 @@ async function publish(browser) {
   );
   save("Yahav-Corcos-Resume.pdf", pdf);
   await page.emulateMedia({ media: "screen" });
+  const resume = await page.locator(".resume").evaluate((el) => {
+    const copy = el.cloneNode(true);
+    copy.querySelector(".resume-actions").remove();
+    for (const link of copy.querySelectorAll("a"))
+      link.href = new URL(link.getAttribute("href"), location.href).href;
+    return copy.innerHTML;
+  });
+  const projects = [];
   const slugs = new Set();
   for (const query of ["", "?area=Archive"]) {
     await page.goto(origin + "/projects" + query);
@@ -146,12 +154,21 @@ async function publish(browser) {
       const project = await renderCard(tile);
       const { slug } = project;
       assert(/^[a-z0-9-]+$/.test(slug) && !slugs.has(slug), "Invalid project slug");
+      projects.push(
+        `<details><summary>${escapeHtml(project.name)}</summary><p>${escapeHtml(project.description)}</p><a href="${origin}/projects/${slug}">View online ↗</a></details>`
+      );
       slugs.add(slug);
       save(slug + ".jpg", await page.screenshot({ type: "jpeg", quality: 90 }));
       save(slug + ".html", sharePage(project));
       await page.locator("#share-card").evaluate((card) => card.remove());
     }
   }
+  save(
+    "portfolio.html",
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yahav Corcos | Offline portfolio</title>
+  <style>body{font:1rem/1.6 system-ui;max-width:48rem;margin:3rem auto;padding:0 5%;overflow-wrap:anywhere}a{color:#2453ae;margin-right:1rem}details,h2{border-top:1px solid #909baa70;padding:1rem 0}summary{cursor:pointer;font-weight:600}svg{width:1em;height:1em} @media(prefers-color-scheme:dark){body{background:#0b1326;color:#ecf1ff}a{color:#9dbdff}}</style>
+  <main><a href="#directory">Browse ${slugs.size} projects ↓</a>${resume}<h2 id="directory">Project directory</h2>${projects.join("")}</main></html>`
+  );
   fs.writeFileSync(
     indexFile,
     index.replace("</head>", '<meta name="publications" content="' + folder + '"></head>')

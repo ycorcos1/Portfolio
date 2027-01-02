@@ -1,6 +1,7 @@
 // // src/pages/DisplayProject.js
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useLocation, Link, Navigate } from "react-router-dom";
+import CaseNotes from "../components/CaseNotes";
 import CopyButton from "../components/CopyButton";
 import { publications } from "../utils/publication";
 import { projectTheme } from "../utils/projectTheme";
@@ -262,6 +263,7 @@ export default function DisplayProject() {
           </div>
         )}
 
+        {example && <CaseNotes project={example} />}
         {/* Tabs */}
         {media.length > 0 && (
           <div className="mt-6">
@@ -403,6 +405,8 @@ export default function DisplayProject() {
                       </div>
                     ) : (
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={m.src}
                         alt={m.alt || "media"}
                         className="w-full h-full object-cover aspect-video"
@@ -414,7 +418,7 @@ export default function DisplayProject() {
                       </div>
                     )}
                   </button>
-                ),
+                )
               )}
             </div>
           </div>
