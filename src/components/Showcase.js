@@ -31,7 +31,7 @@ function Patch() {
           {"}"}
         </div>
       </div>
-      <p>Use “Guest” when the name is blank.</p>
+      <p>{applied ? "Sample check passed · 1 of 1" : "Use “Guest” when the name is blank."}</p>
       <div className="demo-foot">
         <output aria-live="polite">label(" &nbsp; ") → {JSON.stringify(result)}</output>
         <button type="button" onClick={() => setApplied(!applied)}>
@@ -44,6 +44,9 @@ function Patch() {
 
 function Draft() {
   const [brief, setBrief] = useState(false);
+  const letter = brief
+    ? "Please reimburse the $450 repair cost shown on the attached invoice."
+    : "Our client paid $450 for repairs on March 12. We have enclosed a copy of the paid invoice and ask that you reimburse our client for the full amount.";
   return (
     <div className="mini-editor">
       <div className="preview-bar">
@@ -52,14 +55,12 @@ function Draft() {
       </div>
       <div className="letter" aria-live="polite">
         <strong>Reimbursement request</strong>
-        <p>
-          {brief
-            ? "Please reimburse the $450 repair cost shown on the attached invoice."
-            : "Our client paid $450 for repairs on March 12. We have enclosed a copy of the paid invoice and ask that you reimburse our client for the full amount."}
-        </p>
+        <p>{letter}</p>
       </div>
       <div className="demo-foot">
-        <span>{brief ? "Revision 2" : "Original"}</span>
+        <span>
+          <span>{brief ? "Revision 2" : "Original"}</span> · {letter.split(/\s+/).length} words
+        </span>
         <button type="button" onClick={() => setBrief(!brief)}>
           {brief ? "Restore original" : "Make concise"}
         </button>
@@ -89,7 +90,7 @@ function Review() {
         </div>
       </div>
       <div className="demo-foot">
-        <output aria-live="polite">{asked ? "Request drafted" : "Needs review"}</output>
+        <output aria-live="polite">{asked ? "Request drafted" : "2 of 3 matched"}</output>
         <button type="button" onClick={() => setAsked(!asked)}>
           {asked ? "Discard draft" : "Request document"}
         </button>

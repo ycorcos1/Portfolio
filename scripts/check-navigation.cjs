@@ -243,7 +243,14 @@ async function check(browser, width, origin) {
         .locator("main a[href]")
         .evaluateAll((items) => items.map((a) => a.href));
       for (const href of links) {
-        const target = new URL(href).origin;
+        const { origin: target, pathname } = new URL(href);
+        if (target === origin && pathname !== "/projects") {
+          assert(
+            pathname.startsWith("/static/") &&
+              fs.existsSync(path.join(root, decodeURIComponent(pathname))),
+            "Broken project link: " + href
+          );
+        }
         assert(
           [origin, "https://github.com", "https://www.youtube.com"].includes(target),
           "Unexpected project link at " + page.url() + " to " + target
@@ -276,6 +283,61 @@ async function check(browser, width, origin) {
   await loaded("Projects");
   await page.goto(origin + "/experience/unknown");
   await loaded("Experience");
+  await page.goto(origin + "/missing-page");
+  await loaded("Lost the thread?");
+  await page.getByLabel("Find a project").fill("CodeSensei");
+  await page.getByText("Search projects", { exact: true }).click();
+  await page.locator(".project-tile").first().waitFor();
+  assert.equal(await page.locator(".project-tile").count(), 1);
+  // New home features
+  await page.goto(origin);
+  await loaded("Yahav Corcos");
+  if (width === 390) {
+    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+    const issues = await page.evaluate(async () =>
+      (
+        await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] })
+      ).violations.map((v) => [v.id, v.impact, v.nodes.map((n) => n.target)])
+    );
+    console.log("Homepage accessibility", JSON.stringify(issues));
+    assert(!issues.some((v) => v[1] === "critical"));
+  }
+  const offline = await page.locator(".offline-link").getAttribute("href");
+  const copy = fs.readFileSync(path.join(root, offline), "utf8");
+  assert(
+    copy.includes("CodeSensei") && copy.includes("Project directory") && !copy.includes("<script")
+  );
+  await page.locator(".ask-launch").click();
+  await page.getByText("AWS experience", { exact: true }).click();
+  await page
+    .locator(".guide-log")
+    .getByText(/Bedrock/)
+    .waitFor();
+  const input = page.locator(".guide-input input");
+  await input.fill("CodeSensei");
+  await input.press("Enter");
+  await page.getByText("What stack does it use?").click();
+  await page.getByLabel("Close assistant").click();
+  await page.locator(".secret-dot").click();
+  const lab = page.locator(".lab-dialog");
+  for (const mode of [
+    "Digital rain",
+    "Party",
+    "Gravity",
+    "Terminal",
+    "Pair the Stack",
+    "Spot the Bug",
+  ]) {
+    await lab.getByRole("button", { name: mode }).click();
+    if (mode === "Terminal") {
+      await lab.locator("input").fill("ls");
+      await lab.locator("input").press("Enter");
+      await lab.getByText(/CodeSensei/).waitFor();
+    }
+    await lab.getByText("← Arcade").click();
+  }
+  await lab.getByText(/Full stack explorer/).waitFor();
+  await page.keyboard.press("Escape");
   console.log("Interactions passed at " + width);
   await page.goto(origin + "/resume");
   await loaded("Yahav Corcos");

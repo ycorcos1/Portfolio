@@ -1,3 +1,5 @@
+import Network from "../components/Network";
+import SecretTitle from "../components/SecretTitle";
 import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { toggleRetro } from "../utils/theme";
@@ -81,6 +83,7 @@ export default function Home() {
   return (
     <>
       <section className="hero" onPointerMove={glow}>
+        <Network />
         <div className="arcade-sky" aria-hidden="true" />
         <div className="wrap hero-inner">
           <div className="intro">
@@ -90,9 +93,7 @@ export default function Home() {
               <i />
             </div>
             <div className="eyebrow location">New York City</div>
-            <h1>
-              Yahav Corcos<span>.</span>
-            </h1>
+            <SecretTitle />
             <p className="role">
               AI Engineer <span>&amp;</span> Software Developer
             </p>

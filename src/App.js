@@ -4,6 +4,8 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "./styles/index.css";
 import "./styles/portfolio.css";
 import "./styles/arcade.css";
+import "./styles/lab.css";
+import Assistant from "./components/Assistant";
 import LoadingPage from "./pages/LoadingPage";
 import RouteBoundary from "./components/RouteBoundary";
 import BackToTop from "./components/BackToTop";
@@ -40,7 +42,7 @@ function App() {
         : "");
     document.title = name
       ? name + " | Yahav Corcos"
-      : "Yahav Corcos | AI Engineer & Full-Stack Developer";
+      : "Yahav Corcos | AI Engineer & Software Developer";
     document.getElementById("main").focus({ preventScroll: true });
   }, [pathname]);
 
@@ -51,6 +53,7 @@ function App() {
           Skip to content
         </a>
         <Navbar />
+        <div aria-hidden="true" className="reading-progress" />
         <main id="main" tabIndex={-1} className="flex-1">
           <RouteBoundary key={pathname}>
             <Suspense fallback={<LoadingPage />}>
@@ -76,6 +79,7 @@ function App() {
         </main>
         <Footer />
         <BackToTop />
+        <Assistant />
       </div>
     </MotionConfig>
   );
