@@ -26,9 +26,6 @@ export default function SecretTitle() {
           onPointerDown={() => {
             pressed.current = true;
           }}
-          onPointerLeave={() => {
-            pressed.current = false;
-          }}
           onPointerCancel={() => {
             pressed.current = false;
           }}
