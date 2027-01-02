@@ -198,7 +198,7 @@ function answer(q, previous) {
   );
   const follow =
     previous?.[5] &&
-    /\b(its|it|that project|that app|how does that work|tell me more|what stack|what challenges|what next)\b/i.test(
+    /\b(its|it|that project|that app|how does that work|tell me more|what stack|challenges?|hardest|difficult|trade.?offs?|architecture|under the hood|what next|what.s next|improve)\b/i.test(
       q
     );
   const employer = ExperienceList.find(

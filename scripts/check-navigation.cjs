@@ -330,8 +330,10 @@ async function check(browser, width, origin) {
   await input.press("Enter");
   await page.locator(".guide-thinking").waitFor();
   const typing = page.locator(".guide-typing");
+  await page.clock.fastForward(925);
   await typing.waitFor();
   await page.getByText("What stack does it use?").click();
+  await page.clock.fastForward(925);
   await typing.waitFor();
   await page.clock.fastForward(2000);
   await typing.waitFor({ state: "detached" });
@@ -344,6 +346,9 @@ async function check(browser, width, origin) {
   const examples = (await replies.allTextContents()).slice(-3);
   assert.equal(new Set(examples).size, 3);
   assert(examples.every((line) => /highlight a function|line numbers|earlier comments/.test(line)));
+  await input.fill("What was hardest?");
+  await input.press("Enter");
+  assert.match(await replies.last().innerText(), /One challenge for CodeSensei/);
   await page.getByLabel("Close assistant").click();
   const dot = page.locator(".secret-dot");
   await dot.dispatchEvent("pointerdown");
