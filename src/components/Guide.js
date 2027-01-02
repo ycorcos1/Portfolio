@@ -1,3 +1,4 @@
+import { phrase } from "./guideReplies";
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ProjectList } from "../assets/data/ProjectList";
@@ -178,6 +179,12 @@ function vector(tokens) {
 }
 const vectors = documents.map(vector);
 function answer(q, previous) {
+  if (/^(hi|hey|hello|hi there|hey there)[!.? ]*$/i.test(q))
+    return ["hello", "", "", "Meet Yahav", "/about"];
+  if (/^(thanks|thank you|thanks a lot|thank you so much)[!.? ]*$/i.test(q))
+    return ["thanks", "", "", "Browse projects", "/projects"];
+  if (previous && /^(tell me more|go on|what else|another example|more)[!.? ]*$/i.test(q))
+    return facts.find((f) => f[0] === previous[0]) || previous;
   const query = vector(words(q));
   const ranked = vectors
     .map((v, i) => ({
@@ -189,11 +196,21 @@ function answer(q, previous) {
   const exact = facts.find(
     (f) => f[5] && name.includes(f[5].name.toLowerCase().replace(/[^a-z0-9]/g, ""))
   );
-  const follow = previous?.[5] && /\b(its|it|that project|that app)\b/i.test(q);
+  const follow =
+    previous?.[5] &&
+    /\b(its|it|that project|that app|how does that work|tell me more|what stack|what challenges|what next)\b/i.test(
+      q
+    );
+  const employer = ExperienceList.find(
+    (r) => r.expanded && name.includes(r.slug.replace(/-/g, ""))
+  );
   const rules = [
+    [/\b(contact|email|linkedin|reach)\b/i, "contact"],
+    [/\b(resume|cv|pdf)\b/i, "resume"],
     [/\b(hire|hiring|strengths|stand out)\b/i, "fit"],
-    [/\b(current|currently|treasury)\b/i, "current"],
+    [/\b(current|currently|treasury|where does (he|yahav) work)\b/i, "current"],
     [/\b(aws|cloud|bedrock)\b/i, "cloud"],
+    [/\b(who is yahav|what does (he|yahav) do|where is (he|yahav) based)\b/i, "intro"],
     [/\b(ai|projects?|llms?)\b/i, "ai"],
     [/\b(skills|tech stack|languages)\b/i, "skills"],
     [/\b(experience|career)\b/i, "work"],
@@ -202,7 +219,8 @@ function answer(q, previous) {
   const id = rules.find(([pattern]) => pattern.test(q))?.[1];
   const fact =
     exact ||
-    (follow ? previous : null) ||
+    facts.find((f) => f[0] === employer?.slug) ||
+    (follow ? facts.find((f) => f[0] === previous[0]) : null) ||
     facts.find((f) => f[0] === id) ||
     (ranked[0].score > 0.095 ? ranked[0].fact : null);
   if (
@@ -216,19 +234,6 @@ function answer(q, previous) {
       "Get in touch",
       "/contact",
     ];
-  const p = fact[5];
-  if (p) {
-    const detail = /tech|stack|tools|languages|built with/i.test(q)
-      ? p.skills
-      : /challenge|trade.?off/i.test(q)
-        ? p.challenges?.[0]
-        : /architecture|how .*work/i.test(q)
-          ? p.architecture?.[0]
-          : /next|improve/i.test(q)
-            ? p.nextSteps?.[0]
-            : null;
-    return [...fact.slice(0, 2), detail || fact[2], ...fact.slice(3)];
-  }
   return fact;
 }
 
@@ -249,9 +254,9 @@ export default function Guide({ close }) {
       setShown(null);
     }
     const timer = setInterval(() => {
-      const elapsed = performance.now() - start;
+      const elapsed = performance.now() - start - latest.pause;
       if (elapsed >= duration || motion.matches) finish();
-      else setShown(Math.floor((length * elapsed) / duration));
+      else if (elapsed >= 0) setShown(Math.floor((length * elapsed) / duration));
     }, 32);
     return () => clearInterval(timer);
   }, [latest]);
@@ -261,10 +266,17 @@ export default function Guide({ close }) {
   function ask(q) {
     if (!q.trim()) return;
     const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setShown(animate ? 0 : null);
+    const seed = Math.random();
+    const pause = 550 + Math.random() * 350;
+    setShown(animate ? -1 : null);
     setMessages((old) => [
       ...old.slice(-11),
-      { animate, q: q.trim(), fact: answer(q.trim(), old[old.length - 1]?.fact) },
+      {
+        animate,
+        pause,
+        q: q.trim(),
+        fact: phrase(answer(q.trim(), old[old.length - 1]?.fact), q, old, seed),
+      },
     ]);
     setDraft("");
   }
@@ -289,9 +301,20 @@ export default function Guide({ close }) {
           <div key={i}>
             <p className="asked">{q}</p>
             {i === messages.length - 1 && shown !== null ? (
-              <p className="guide-typing" aria-hidden="true">
-                {fact[2].slice(0, shown)}
-              </p>
+              shown < 0 ? (
+                <p className="guide-thinking">
+                  Thinking
+                  <span aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </p>
+              ) : (
+                <p className="guide-typing" aria-hidden="true">
+                  {fact[2].slice(0, shown)}
+                </p>
+              )
             ) : (
               <>
                 <p>{fact[2]}</p>
