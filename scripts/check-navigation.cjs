@@ -318,10 +318,19 @@ async function check(browser, width, origin) {
     .locator(".guide-log")
     .getByText(/Bedrock/)
     .waitFor();
+  assert.equal(await page.locator(".guide-typing").count(), 0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const input = page.locator(".guide-input input");
   await input.fill("CodeSensei");
   await input.press("Enter");
+  const typing = page.locator(".guide-typing");
+  await typing.waitFor();
   await page.getByText("What stack does it use?").click();
+  await typing.waitFor();
+  await page.clock.fastForward(2000);
+  await typing.waitFor({ state: "detached" });
+  assert.equal(await page.locator(".guide-log a").count(), 3);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByLabel("Close assistant").click();
   const dot = page.locator(".secret-dot");
   await dot.dispatchEvent("pointerdown");
