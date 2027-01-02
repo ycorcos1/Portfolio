@@ -337,6 +337,13 @@ async function check(browser, width, origin) {
   await typing.waitFor({ state: "detached" });
   assert.equal(await page.locator(".guide-log a").count(), 4);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const prompt of ["go on", "another example", "more"]) {
+    await input.fill(prompt);
+    await input.press("Enter");
+  }
+  const examples = (await replies.allTextContents()).slice(-3);
+  assert.equal(new Set(examples).size, 3);
+  assert(examples.every((line) => /highlight a function|line numbers|earlier comments/.test(line)));
   await page.getByLabel("Close assistant").click();
   const dot = page.locator(".secret-dot");
   await dot.dispatchEvent("pointerdown");

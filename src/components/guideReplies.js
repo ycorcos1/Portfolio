@@ -143,7 +143,9 @@ function options([id, , text, , , project], question) {
     if (/next|improve/i.test(question) && nextSteps?.length)
       return nextSteps.map((x) => `One idea for ${name} is still on the drawing board: ${x}`);
     if (
-      /architecture|how .*work|under the hood|tell me more|what else/i.test(question) &&
+      /architecture|how .*work|under the hood|tell me more|what else|^(go on|another example|more)[!.? ]*$/i.test(
+        question
+      ) &&
       architecture?.length
     )
       return (
